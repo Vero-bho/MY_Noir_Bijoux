@@ -1,6 +1,6 @@
 export const masterInfo = {
   name: "Валерия",
-  photo: "/assets/about/master.png",
+  photo: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/about/master.png",
   title: "Искусство в каждой детали",
   text:
     "Приветствую! Я создаю авторскую бижутерию ручной работы, вдохновляясь готической эстетикой, " +

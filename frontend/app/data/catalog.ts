@@ -9,8 +9,8 @@ export const catalogProducts: CatalogProduct[] = [
     typeSlug: "bracelet",
     material: "Ювелирный сплав",
     price: 3200,
-    image: "/assets/catalog/bracelet-dark-star.png",
-    description: "Браслет из тёмных бусин с шармом-звездой. Доступны размеры 16, 17 и 18 см.",
+    image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/bracelet-dark-star.png",
+    description: "Браслет из цепи с шармом-звездой. Доступны размеры 16, 17 и 18 см.",
   },
   {
     id: 2,
@@ -20,8 +20,8 @@ export const catalogProducts: CatalogProduct[] = [
     typeSlug: "bracelet",
     material: "Серебро 925",
     price: 3900,
-    image: "/assets/catalog/bracelet-lilith.png",
-    description: "Жемчужный браслет с серебряным шармом. Доступны размеры 16, 17 и 18 см.",
+    image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/bracelet-lilith.png",
+    description: "Браслет из черных бусин с серебряным шармом. Доступны размеры 16, 17 и 18 см.",
   },
   {
     id: 3,
@@ -31,7 +31,7 @@ export const catalogProducts: CatalogProduct[] = [
     typeSlug: "earrings",
     material: "Чёрный родий",
     price: 3400,
-    image: "/assets/catalog/earrings-black-rose.png",
+    image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/earrings-black-rose.png",
     description: "Серьги с тёмными камнями и фурнитурой с покрытием чёрным родием.",
   },
   {
@@ -42,7 +42,7 @@ export const catalogProducts: CatalogProduct[] = [
     typeSlug: "necklace",
     material: "Серебро 925",
     price: 5200,
-    image: "/assets/catalog/necklace-onyx-drop.png",
+    image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/necklace-onyx-drop.png",
     description: "Колье с подвеской из чёрного оникса. Доступны длины 35 см — чокер и 60 см — матине.",
   },
   {
@@ -53,7 +53,7 @@ export const catalogProducts: CatalogProduct[] = [
     typeSlug: "necklace",
     material: "Серебро 925",
     price: 4500,
-    image: "/assets/catalog/necklace-rose.png",
+    image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/necklace-rose.png",
     description: "Колье на цепочке с подвеской-розой. Доступны длины 35 см — чокер и 60 см — матине.",
   },
 ];
@@ -79,21 +79,21 @@ export const jewelryTypes: JewelryTypeInfo[] = [
     slug: "bracelet",
     icon: "𝒷",
     description: "Соберите браслет из бусин, шармов и подходящей застёжки.",
-    image: "/assets/catalog/bracelet-dark-star.png",
+    image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/bracelet-dark-star.png",
   },
   {
     type: "Кольцо",
     slug: "ring",
     icon: "𝒪",
     description: "Выберите профиль, камень и размер кольца.",
-    image: "/assets/components/ring/profile-classic-silver.png",
+    image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/components/ring/profile-classic-silver.png",
   },
   {
     type: "Серьги",
     slug: "earrings",
     icon: "ℯ",
     description: "Сконструируйте серьги, сочетая замки и камни.",
-    image: "/assets/catalog/earrings-black-rose.png",
+    image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/earrings-black-rose.png",
   },
 ];
 

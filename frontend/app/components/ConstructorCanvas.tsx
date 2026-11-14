@@ -7,10 +7,19 @@ interface ConstructorCanvasProps {
   textOptions: JewelryComponent[];
 }
 
+function canvasLayerZ(component: JewelryComponent): number {
+  if (component.jewelryType === "ring") {
+    if (component.slot === "profile") return 1;
+    if (component.slot === "stone") return 20;
+  }
+
+  return Number(component.layerZ) || 0;
+}
+
 export default function ConstructorCanvas({ title, layers, textOptions }: ConstructorCanvasProps) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-brand-plum bg-brand-purple/40 p-8">
-      <div className="relative aspect-square w-full max-w-[480px]">
+      <div className="relative isolate aspect-square w-full max-w-[480px]">
         {layers.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center rounded-3xl border-2 border-dashed border-brand-mauve/70 p-8 text-center text-xl text-brand-mauve">
             Эскиз «{title}»
@@ -26,7 +35,7 @@ export default function ConstructorCanvas({ title, layers, textOptions }: Constr
             alt={component.name}
             onError={(event) => handleAssetError(event, component.image)}
             className="absolute inset-0 h-full w-full object-contain"
-            style={{ zIndex: component.layerZ }}
+            style={{ zIndex: canvasLayerZ(component) }}
           />
         ))}
       </div>

@@ -37,7 +37,7 @@ function toId(value: unknown): number | undefined {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
 
-async function resolveItem(item: OrderItemInput) {
+async function resolveItem(item: OrderItemInput, userId?: number) {
   const quantity = Math.max(1, Math.floor(Number(item.quantity)) || 1);
   const productId = toId(item.productId);
   const buildId = toId(item.buildId);
@@ -58,7 +58,7 @@ async function resolveItem(item: OrderItemInput) {
       where: { id: buildId },
       include: { items: { include: { component: true } } },
     });
-    if (!build || build.userId !== null) {
+    if (!build || (build.userId !== null && build.userId !== userId)) {
       throw new AppError(404, `Сборка с идентификатором ${buildId} не найдена`);
     }
 
@@ -75,7 +75,17 @@ async function resolveItem(item: OrderItemInput) {
   return { productId: null, buildId: null, title: item.title, price: Number(item.price), quantity };
 }
 
-export async function createOrder(input: CreateOrderInput) {
+export async function listOrdersForUser(userId: number) {
+  const orders = await prisma.order.findMany({
+    where: { userId },
+    include: INCLUDE,
+    orderBy: { createdAt: "desc" },
+  });
+
+  return { items: orders.map(toOrderDto), total: orders.length };
+}
+
+export async function createOrder(input: CreateOrderInput, userId?: number) {
   if (!DELIVERY_TYPES.includes(input.deliveryType as never)) {
     throw new AppError(400, `Способ получения: ${DELIVERY_TYPES.join(", ")}`);
   }
@@ -91,7 +101,7 @@ export async function createOrder(input: CreateOrderInput) {
     if (!point) throw new AppError(404, `Точка получения с идентификатором ${deliveryPointId} не найдена`);
   }
 
-  const items = await Promise.all(input.items.map(resolveItem));
+  const items = await Promise.all(input.items.map((item) => resolveItem(item, userId)));
   const itemsTotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const deliveryCost = DELIVERY_COST[input.deliveryType];
   const total = itemsTotal + deliveryCost;
@@ -99,7 +109,7 @@ export async function createOrder(input: CreateOrderInput) {
   const order = await prisma.order.create({
     data: {
       orderNumber: await generateOrderNumber(),
-      userId: null,
+      userId: userId ?? null,
       customerName: input.customerName.trim(),
       phone: input.phone.trim(),
       email: input.email?.trim() || null,

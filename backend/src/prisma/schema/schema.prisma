@@ -8,14 +8,15 @@ datasource db {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique @db.VarChar(150)
-  password  String   @db.VarChar(255)
-  fullName  String   @db.VarChar(150)
-  phone     String?  @db.VarChar(30)
-  avatarUrl String?  @db.VarChar(400)
-  role      String   @default("client") @db.VarChar(20)
-  createdAt DateTime @default(now()) @db.Timestamp(3)
+  id          Int      @id @default(autoincrement())
+  supabaseUid String?  @unique @db.Uuid
+  email       String   @unique @db.VarChar(150)
+  password    String?  @db.VarChar(255)
+  fullName    String   @db.VarChar(150)
+  phone       String?  @db.VarChar(30)
+  avatarUrl   String?  @db.VarChar(400)
+  role        String   @default("client") @db.VarChar(20)
+  createdAt   DateTime @default(now()) @db.Timestamp(3)
 
   builds    Build[]
   orders    Order[]

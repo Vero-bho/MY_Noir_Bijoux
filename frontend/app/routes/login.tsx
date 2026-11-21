@@ -1,22 +1,42 @@
-import type { FormEvent } from "react";
-import { useState } from "react";
-import { Link } from "react-router";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
 import type { Route } from "./+types/login";
 
 import Button from "~/components/ui/Button";
 import Input from "~/components/ui/Input";
+import { useAuth } from "~/hooks/useAuth";
+import { authErrorMessage } from "~/lib/authError";
+import { isSupabaseConfigured } from "~/lib/supabase";
 
 export function meta({}: Route.MetaArgs) {
   return [{ title: "Вход — Noir Bijoux", name: "robots", content: "noindex, nofollow" }];
-  
 }
 
 export default function LoginPage() {
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
   const [notice, setNotice] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setNotice("Авторизация отключена. Заказы можно оформлять без аккаунта.");
+    if (submitting) return;
+
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const email = String(values.get("email") ?? "").trim();
+    const password = String(values.get("password") ?? "");
+
+    setSubmitting(true);
+    setNotice("");
+    try {
+      await signIn(email, password);
+      navigate("/profile/history", { replace: true });
+    } catch (error) {
+      setNotice(authErrorMessage(error));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -30,17 +50,36 @@ export default function LoginPage() {
       <div className="flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           <h1 className="text-4xl font-normal">Войти</h1>
-          <p className="mb-10 mt-3 text-lg text-brand-mauve">Страница сохранена, но вход отключён</p>
+          <p className="mb-10 mt-3 text-lg text-brand-mauve">Войдите, чтобы видеть заказы, связанные с аккаунтом.</p>
 
           <form className="space-y-6" onSubmit={submit}>
-            <Input label="E-mail" type="email" autoComplete="email" placeholder="mail@example.com" />
-            <Input label="Пароль" type="password" autoComplete="current-password" placeholder="••••••••" />
-            <Button type="submit" fullWidth size="lg">
-              Войти
+            <Input
+              label="E-mail"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="mail@example.com"
+              required
+            />
+            <Input
+              label="Пароль"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="••••••••"
+              required
+            />
+            <Button type="submit" fullWidth size="lg" disabled={!isSupabaseConfigured || submitting}>
+              {submitting ? "Входим…" : "Войти"}
             </Button>
           </form>
 
-          {notice && <p className="mt-5 rounded-xl border border-brand-plum p-4 text-brand-mauve">{notice}</p>}
+          {!isSupabaseConfigured && (
+            <p className="mt-5 rounded-xl border border-amber-700/70 bg-amber-950/30 p-4 text-amber-200" role="status">
+              Supabase Auth не настроен. Заполните VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в frontend/.env и перезапустите frontend.
+            </p>
+          )}
+          {notice && <p className="mt-5 rounded-xl border border-red-400/70 p-4 text-red-200" role="alert">{notice}</p>}
 
           <p className="mt-8 text-center text-lg text-brand-mauve">
             Нет аккаунта? <Link to="/register" className="text-brand-white hover:text-brand-mauve">Регистрация</Link>

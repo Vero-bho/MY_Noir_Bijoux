@@ -15,11 +15,13 @@ import Footer from "./components/Footer";
 import { BuildsProvider } from "./hooks/useBuilds";
 import { CartProvider } from "./hooks/useCart";
 import { OrdersProvider } from "./hooks/useOrders";
+import { AuthProvider } from "./hooks/useAuth";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", type: "image/png", href: "/favicon.png" },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+  { rel: "preconnect", href: "https://bodhbogijnymkquhzwxa.supabase.co", crossOrigin: "anonymous" },
   {
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=Oranienbaum&display=swap",
@@ -37,15 +39,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
 
       <body className="flex min-h-screen flex-col bg-brand-bg font-serif text-brand-white">
-        <CartProvider>
-          <BuildsProvider>
-            <OrdersProvider>
-              <Header />
-              <main className="flex-1">{children}</main>
-              <Footer />
-            </OrdersProvider>
-          </BuildsProvider>
-        </CartProvider>
+        <AuthProvider>
+          <CartProvider>
+            <BuildsProvider>
+              <OrdersProvider>
+                <Header />
+                <main className="flex-1">{children}</main>
+                <Footer />
+              </OrdersProvider>
+            </BuildsProvider>
+          </CartProvider>
+        </AuthProvider>
 
         <ScrollRestoration />
         <Scripts />

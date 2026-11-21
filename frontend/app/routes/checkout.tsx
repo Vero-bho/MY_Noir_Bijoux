@@ -1,5 +1,5 @@
 import type { Route } from "./+types/checkout";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 
@@ -12,6 +12,7 @@ import PvzModal from "~/components/modals/PvzModal";
 import AddressModal from "~/components/modals/AddressModal";
 import { useCart } from "~/hooks/useCart";
 import { useOrders, type PersistedOrderInfo } from "~/hooks/useOrders";
+import { useAuth } from "~/hooks/useAuth";
 import { api } from "~/lib/api";
 import { formatPrice } from "~/lib/format";
 import type { CheckoutFormValues, DeliveryType } from "~/types";
@@ -29,6 +30,7 @@ const DELIVERY_TYPES: { value: DeliveryType; hint: string; cost: number }[] = [
 export default function CheckoutPage() {
   const { items, total, clearCart, showToast } = useCart();
   const { addOrder } = useOrders();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [deliveryType, setDeliveryType] = useState<DeliveryType>("Самовывоз");
@@ -43,9 +45,21 @@ export default function CheckoutPage() {
     register,
     handleSubmit,
     formState: { errors },
+    reset,
   } = useForm<CheckoutFormValues>({
     defaultValues: { customerName: "", phone: "", email: "", deliveryType: "Самовывоз", comment: "" },
   });
+
+  useEffect(() => {
+    if (!user) return;
+    reset({
+      customerName: user.fullName,
+      phone: user.phone ?? "",
+      email: user.email,
+      deliveryType: "Самовывоз",
+      comment: "",
+    });
+  }, [user?.email, user?.fullName, user?.phone, reset]);
 
   const deliveryCost = DELIVERY_TYPES.find((row) => row.value === deliveryType)?.cost ?? 0;
   const grandTotal = total + (items.length > 0 ? deliveryCost : 0);
@@ -120,7 +134,7 @@ export default function CheckoutPage() {
     clearCart();
     showToast(
       persisted
-        ? `Заказ № ${order.orderNumber} сохранён в Supabase`
+        ? `Заказ № ${order.orderNumber} сохранён в Supabase${user ? " и связан с аккаунтом" : ""}`
         : `Заказ № ${order.orderNumber} сохранён только в этом браузере: API/БД недоступны`,
     );
     setSubmitting(false);
@@ -152,7 +166,7 @@ export default function CheckoutPage() {
         <div className="space-y-8">
 
           <section className="rounded-2xl border border-brand-plum bg-brand-purple/40 p-6">
-            <h3 className="mb-5 text-2xl font-normal">1. Способ получения</h3>
+            <h2 className="mb-5 text-2xl font-normal">1. Способ получения</h2>
 
             <div className="grid gap-3 sm:grid-cols-3">
               {DELIVERY_TYPES.map((option) => (
@@ -208,7 +222,13 @@ export default function CheckoutPage() {
           </section>
 
           <section className="rounded-2xl border border-brand-plum bg-brand-purple/40 p-6">
-            <h3 className="mb-5 text-2xl font-normal">2. Контактные данные</h3>
+            <h2 className="mb-5 text-2xl font-normal">2. Контактные данные</h2>
+            <p className="mb-5 text-brand-mauve">
+              {user
+                ? "Заказ после отправки будет связан с вашим аккаунтом Supabase. Проверьте контактные данные перед подтверждением."
+                : "Оформить заказ можно без аккаунта; войдите, чтобы связать его с профилем."
+              }
+            </p>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <Input
@@ -256,7 +276,7 @@ export default function CheckoutPage() {
         </div>
 
         <aside className="h-fit rounded-2xl border border-brand-plum bg-brand-purple p-6">
-          <h3 className="mb-6 text-3xl font-normal">Ваш заказ</h3>
+          <h2 className="mb-6 text-3xl font-normal">Ваш заказ</h2>
 
           <div className="space-y-3 border-b border-dashed border-brand-plum pb-5 text-lg">
             {items.map((item) => (

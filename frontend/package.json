@@ -7,11 +7,13 @@
     "build": "react-router build",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
-    "check:files": "node scripts/check-structure.js"
+    "check:files": "node scripts/check-structure.js",
+    "check:seo": "node scripts/check-seo.js"
   },
   "dependencies": {
     "@react-router/node": "^8.4.0",
     "@react-router/serve": "^8.4.0",
+    "@supabase/supabase-js": "^2.109.0",
     "isbot": "^5.2.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

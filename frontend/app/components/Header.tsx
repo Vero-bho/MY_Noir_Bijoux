@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 
+import { useAuth } from "~/hooks/useAuth";
 import { useCart } from "~/hooks/useCart";
 
 const NAV_ITEMS = [
@@ -11,10 +12,23 @@ const NAV_ITEMS = [
 ];
 
 export default function Header() {
-  const { count, toast } = useCart();
+  const { count, toast, showToast } = useCart();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? "text-brand-white" : "text-brand-mauve transition-colors hover:text-brand-white";
+
+  const logOut = async () => {
+    try {
+      await signOut();
+      setMenuOpen(false);
+      showToast("Вы вышли из аккаунта");
+      navigate("/");
+    } catch {
+      showToast("Не удалось завершить сессию. Попробуйте ещё раз.");
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-brand-plum bg-brand-purple/95 backdrop-blur">
@@ -33,9 +47,20 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-4 text-lg md:text-xl">
-          <NavLink to="/login" className={linkClass}>
-            Войти
-          </NavLink>
+          {user ? (
+            <>
+              <NavLink to="/profile/settings" className={linkClass} title={user.email}>
+                {user.fullName || "Профиль"}
+              </NavLink>
+              <button type="button" onClick={logOut} className="hidden text-brand-mauve hover:text-brand-white md:inline">
+                Выйти
+              </button>
+            </>
+          ) : (
+            <NavLink to="/login" className={linkClass}>
+              Войти
+            </NavLink>
+          )}
           <NavLink to="/cart" className={linkClass}>
             Корзина ({count})
           </NavLink>
@@ -63,15 +88,25 @@ export default function Header() {
               {item.label}
             </NavLink>
           ))}
-          <NavLink to="/login" className={linkClass} onClick={() => setMenuOpen(false)}>
-            Войти
-          </NavLink>
-          <NavLink to="/register" className={linkClass} onClick={() => setMenuOpen(false)}>
-            Регистрация
-          </NavLink>
-          <NavLink to="/profile/settings" className={linkClass} onClick={() => setMenuOpen(false)}>
-            Настройки профиля
-          </NavLink>
+          {user ? (
+            <>
+              <NavLink to="/profile/settings" className={linkClass} onClick={() => setMenuOpen(false)}>
+                Профиль: {user.fullName || user.email}
+              </NavLink>
+              <button type="button" className="text-left text-brand-mauve hover:text-brand-white" onClick={logOut}>
+                Выйти
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className={linkClass} onClick={() => setMenuOpen(false)}>
+                Войти
+              </NavLink>
+              <NavLink to="/register" className={linkClass} onClick={() => setMenuOpen(false)}>
+                Регистрация
+              </NavLink>
+            </>
+          )}
         </nav>
       )}
 

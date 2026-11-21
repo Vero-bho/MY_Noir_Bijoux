@@ -1,5 +1,7 @@
 import { NavLink } from "react-router";
 
+import { useAuth } from "~/hooks/useAuth";
+
 const LINKS = [
   { to: "/profile/history", label: "История заказов" },
   { to: "/profile/favorites", label: "Сохранённые сборки" },
@@ -7,6 +9,7 @@ const LINKS = [
 ];
 
 export default function ProfileSidebar() {
+  const { user } = useAuth();
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     [
       "block rounded-xl border px-5 py-3 text-lg transition-colors",
@@ -22,8 +25,10 @@ export default function ProfileSidebar() {
           𝒩
         </div>
         <div className="min-w-0">
-          <p className="truncate text-xl text-brand-white">Профиль</p>
-          <p className="truncate text-brand-mauve">Авторизация отключена</p>
+          <p className="truncate text-xl text-brand-white">{user?.fullName || "Профиль"}</p>
+          <p className="truncate text-sm text-brand-mauve">
+            {user?.email || "Войдите, чтобы привязать заказы"}
+          </p>
         </div>
       </div>
 

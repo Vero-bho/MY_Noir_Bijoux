@@ -11,7 +11,7 @@ export interface CreateBuildInput {
   componentIds: Array<number | string>;
 }
 
-export async function createBuild(input: CreateBuildInput) {
+export async function createBuild(input: CreateBuildInput, userId?: number) {
   if (!JEWELRY_TYPES.includes(input.jewelryType)) {
     throw new AppError(400, `Неизвестный тип изделия «${input.jewelryType}». Допустимо: ${JEWELRY_TYPES.join(", ")}`);
   }
@@ -34,7 +34,7 @@ export async function createBuild(input: CreateBuildInput) {
   const totalPrice = components.reduce((sum, component) => sum + Number(component.price), 0);
   const build = await prisma.build.create({
     data: {
-      userId: null,
+      userId: userId ?? null,
       jewelryType: input.jewelryType,
       article: buildArticle(input.jewelryType, uniqueIds),
       totalPrice,
@@ -51,13 +51,13 @@ export async function createBuild(input: CreateBuildInput) {
   return toBuildDto(build);
 }
 
-export async function getBuild(id: number) {
+export async function getBuild(id: number, userId?: number) {
   const build = await prisma.build.findUnique({
     where: { id },
     include: { items: { include: { component: true } } },
   });
 
-  if (!build || build.userId !== null) {
+  if (!build || (build.userId !== null && build.userId !== userId)) {
     throw new AppError(404, `Сборка с идентификатором ${id} не найдена`);
   }
 

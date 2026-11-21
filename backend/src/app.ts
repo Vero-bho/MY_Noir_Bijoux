@@ -7,6 +7,7 @@ import { env } from "./config/env";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFound } from "./middleware/notFound";
 import healthRoutes from "./modules/health/health.routes";
+import authRoutes from "./modules/auth/auth.routes";
 import productRoutes from "./modules/products/products.routes";
 import componentRoutes from "./modules/components/components.routes";
 import buildRoutes from "./modules/builds/builds.routes";
@@ -39,6 +40,7 @@ export function createApp() {
 
   app.get("/", (_req, res) => res.json({ name: "Noir Bijoux API", status: "ok" }));
   app.use("/api", healthRoutes);
+  app.use("/api/auth", authRoutes);
   app.use("/api", productRoutes);
   app.use("/api", componentRoutes);
   app.use("/api/builds", buildRoutes);

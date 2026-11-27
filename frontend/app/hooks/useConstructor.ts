@@ -78,8 +78,8 @@ export function useConstructor(slug: JewelrySlug): ConstructorState {
     [remoteComponents, slug],
   );
 
-  const { addItem } = useCart();
-  const { saveBuild, isSaved } = useBuilds();
+  const { addItem, ready: cartReady } = useCart();
+  const { saveBuild, isSaved, ready: buildsReady } = useBuilds();
 
   const isMultiple = useCallback(
     (slot: ComponentSlot) => Boolean(tabs.find((tab) => tab.slot === slot)?.multiple),
@@ -146,7 +146,7 @@ export function useConstructor(slug: JewelrySlug): ConstructorState {
     [tabs, selectedIds],
   );
 
-  const canSave = selected.length > 0;
+  const canSave = selected.length > 0 && cartReady && buildsReady;
 
   const toSavedBuild = useCallback(
     (): SavedBuild => ({

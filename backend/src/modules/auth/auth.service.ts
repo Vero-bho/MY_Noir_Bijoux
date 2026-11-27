@@ -77,6 +77,7 @@ export async function syncApplicationUser(authUser: SupabaseUser) {
     return prisma.user.update({ where: { id: bySupabaseUid.id }, data: profileData });
   }
 
+  // Link an existing row only after Supabase confirms ownership of the e-mail.
   const byEmail = await prisma.user.findFirst({
     where: { email: { equals: email, mode: "insensitive" } },
   });
@@ -88,12 +89,14 @@ export async function syncApplicationUser(authUser: SupabaseUser) {
       throw new AppError(403, "Подтвердите e-mail перед подключением существующего профиля");
     }
 
+    // Keep any legacy password value intact; it is no longer used for authentication.
     return prisma.user.update({
       where: { id: byEmail.id },
       data: { ...profileData, supabaseUid: authUser.id },
     });
   }
 
+  // Upsert by Supabase UID makes the first profile sync safe under concurrent API requests.
   return prisma.user.upsert({
     where: { supabaseUid: authUser.id },
     create: {

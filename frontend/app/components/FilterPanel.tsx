@@ -33,7 +33,7 @@ export default function FilterPanel({
   return (
     <aside className="h-fit rounded-2xl border border-brand-plum bg-brand-purple p-6">
       <div className="mb-6 border-b border-dashed border-brand-plum pb-6">
-        <h4 className="mb-4 text-2xl font-normal text-brand-mauve">Тип изделия</h4>
+        <h2 className="mb-4 text-2xl font-normal text-brand-mauve">Тип изделия</h2>
         {productTypes.map((type) => (
           <label key={type} className="mb-3 flex cursor-pointer items-center gap-3 text-lg">
             <input
@@ -48,7 +48,7 @@ export default function FilterPanel({
       </div>
 
       <div className="mb-6 border-b border-dashed border-brand-plum pb-6">
-        <h4 className="mb-4 text-2xl font-normal text-brand-mauve">Материал</h4>
+        <h2 className="mb-4 text-2xl font-normal text-brand-mauve">Материал</h2>
         {availableMaterials.map((material) => (
           <label key={material} className="mb-3 flex cursor-pointer items-center gap-3 text-lg">
             <input
@@ -63,7 +63,7 @@ export default function FilterPanel({
       </div>
 
       <div className="mb-6 border-b border-dashed border-brand-plum pb-6">
-        <h4 className="mb-4 text-2xl font-normal text-brand-mauve">Цена до</h4>
+        <h2 className="mb-4 text-2xl font-normal text-brand-mauve">Цена до</h2>
         <input
           type="range"
           min={1000}
@@ -77,11 +77,11 @@ export default function FilterPanel({
       </div>
 
       <div className="mb-6">
-        <h4 className="mb-4 text-2xl font-normal text-brand-mauve">Сортировка</h4>
+        <h2 className="mb-4 text-2xl font-normal text-brand-mauve">Сортировка</h2>
         <select
           value={sort}
           onChange={(event) => onSortChange(event.target.value as SortValue)}
-          className="w-full rounded-xl border border-brand-plum bg-brand-bg px-4 py-3 text-lg text-brand-white focus:border-brand-mauve focus:outline-none"
+          className="w-full rounded-xl border border-brand-plum bg-brand-bg px-4 py-3 text-lg text-brand-white focus:border-brand-mauve"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>

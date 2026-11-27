@@ -20,6 +20,7 @@ async function readAuthenticatedUser(req: Request): Promise<AuthenticatedUser | 
     email: profile.email,
     fullName: profile.fullName,
     phone: profile.phone,
+    avatarUrl: profile.avatarUrl ?? null,
     role: profile.role,
   };
 }

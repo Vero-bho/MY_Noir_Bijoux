@@ -17,6 +17,7 @@ export interface AuthUser {
   email: string;
   fullName: string;
   phone: string | null;
+  avatarUrl: string | null;
   role: string;
 }
 
@@ -29,6 +30,7 @@ interface AuthContextValue {
     needsEmailConfirmation: boolean;
   }>;
   signOut: () => Promise<void>;
+  updateAvatar: (file: File) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -37,6 +39,7 @@ function userFromSession(session: Session): AuthUser {
   const metadata = session.user.user_metadata as Record<string, unknown>;
   const fullNameValue = metadata.full_name ?? metadata.name;
   const phoneValue = metadata.phone;
+  const avatarValue = metadata.avatar_url;
 
   return {
     id: null,
@@ -47,8 +50,23 @@ function userFromSession(session: Session): AuthUser {
         ? fullNameValue.trim()
         : session.user.email ?? "Профиль",
     phone: typeof phoneValue === "string" && phoneValue.trim() ? phoneValue.trim() : null,
+    avatarUrl: typeof avatarValue === "string" && avatarValue.trim() ? avatarValue.trim() : null,
     role: "client",
   };
+}
+
+function avatarStoragePath(url: string | null | undefined, userId: string): string | null {
+  if (!url) return null;
+  try {
+    const marker = "/storage/v1/object/public/avatars/";
+    const pathname = new URL(url).pathname;
+    const markerIndex = pathname.indexOf(marker);
+    if (markerIndex < 0) return null;
+    const path = decodeURIComponent(pathname.slice(markerIndex + marker.length));
+    return path.startsWith(`${userId}/`) ? path : null;
+  } catch {
+    return null;
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -169,6 +187,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const updateAvatar = useCallback(async (file: File) => {
+    if (!session?.user) throw new Error("Войдите в аккаунт, чтобы изменить фото профиля.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      throw new Error("Выберите изображение в формате JPG, PNG или WebP.");
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Размер фотографии не должен превышать 5 МБ.");
+    }
+
+    const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path = `${session.user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+    const supabase = getSupabaseClient();
+    const bucket = supabase.storage.from("avatars");
+    const { data: uploaded, error: uploadError } = await bucket.upload(path, file, {
+      cacheControl: "3600",
+      contentType: file.type,
+      upsert: false,
+    });
+    if (uploadError) throw new Error(uploadError.message);
+
+    const { data: publicData } = bucket.getPublicUrl(uploaded.path);
+    const { data, error: updateError } = await supabase.auth.updateUser({
+      data: { avatar_url: publicData.publicUrl },
+    });
+    if (updateError) {
+      await bucket.remove([uploaded.path]);
+      throw updateError;
+    }
+
+    const metadata = data.user?.user_metadata as Record<string, unknown> | undefined;
+    const avatarUrl = typeof metadata?.avatar_url === "string" ? metadata.avatar_url : publicData.publicUrl;
+    const previousPath = avatarStoragePath(user?.avatarUrl, session.user.id);
+
+    setUser((previous) => previous ? { ...previous, avatarUrl } : previous);
+    setProfileError(null);
+
+    if (previousPath && previousPath !== uploaded.path) {
+      await bucket.remove([previousPath]);
+    }
+
+    try {
+      const profile = await api.get<AuthUser>("/auth/me", 12000);
+      setUser(profile);
+    } catch {
+      setProfileError("Фото загружено, но профиль не удалось синхронизировать с backend.");
+    }
+  }, [session?.user.id, user?.avatarUrl]);
+
   const signOut = useCallback(async () => {
     const { error } = await getSupabaseClient().auth.signOut({ scope: "local" });
     if (error) throw error;
@@ -177,7 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfileError(null);
   }, []);
 
-  const value: AuthContextValue = { user, loading, profileError, signIn, signUp, signOut };
+  const value: AuthContextValue = { user, loading, profileError, signIn, signUp, signOut, updateAvatar };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

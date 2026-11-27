@@ -92,7 +92,13 @@ async function main() {
     check("Цена заказа рассчитана по карточке изделия", createdOrder.body.total === 3200);
 
     const authRoute = await request("POST", "/api/auth/register", { email: "test@example.com", password: "unused" });
-    check("Backend endpoint регистрации отсутствует", authRoute.status === 404);
+    check("Регистрация обрабатывается Supabase Auth, а не отдельным backend endpoint", authRoute.status === 404);
+
+    const meRoute = await request("GET", "/api/auth/me");
+    check("API профиля требует проверенный токен Supabase", meRoute.status === 401);
+
+    const ownOrders = await request("GET", "/api/orders/mine");
+    check("История заказов доступна только после авторизации", ownOrders.status === 401);
 
     const profileRoute = await request("GET", "/api/profile");
     check("Backend endpoint профиля отсутствует", profileRoute.status === 404);

@@ -9,17 +9,14 @@ import {
 } from "react";
 
 import type { CartItem, SavedBuild } from "~/types";
-import { STORAGE_KEYS, readStorage, writeStorage } from "~/lib/storage";
+import { readUserStorage, userStorageKey, writeStorage, STORAGE_KEYS } from "~/lib/storage";
+import { useAuth } from "~/hooks/useAuth";
 
 interface CartContextValue {
   items: CartItem[];
-
   count: number;
-
   total: number;
-
   ready: boolean;
-
   toast: string | null;
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeItem: (key: string) => void;
@@ -28,16 +25,28 @@ interface CartContextValue {
   showToast: (message: string) => void;
 }
 
+interface ScopedCartState {
+  key: string;
+  items: CartItem[];
+}
+
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [ready, setReady] = useState(false);
+  const { user, loading: authLoading } = useAuth();
+  const userId = user?.supabaseUid ?? null;
+  const storageKey = userStorageKey(STORAGE_KEYS.cart, userId);
+  const [storedState, setStoredState] = useState<ScopedCartState | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
+  const ready = !authLoading && storedState?.key === storageKey;
+  const items = ready ? storedState.items : [];
+
   useEffect(() => {
-    const storedCart = readStorage<CartItem[]>(STORAGE_KEYS.cart, []);
-    const storedBuilds = readStorage<SavedBuild[]>(STORAGE_KEYS.builds, []);
+    if (authLoading) return;
+
+    const storedCart = readUserStorage<CartItem[]>(STORAGE_KEYS.cart, userId, []);
+    const storedBuilds = readUserStorage<SavedBuild[]>(STORAGE_KEYS.builds, userId, []);
     const hydratedCart = storedCart.map((item) => {
       if (item.kind !== "build" || item.buildComponents?.length || !item.article) return item;
       const build = storedBuilds.find((savedBuild) => savedBuild.article === item.article);
@@ -48,13 +57,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         buildComponents: build.components,
       };
     });
-    setItems(hydratedCart);
-    setReady(true);
-  }, []);
+
+    setStoredState({ key: storageKey, items: hydratedCart });
+  }, [authLoading, storageKey, userId]);
 
   useEffect(() => {
-    if (ready) writeStorage(STORAGE_KEYS.cart, items);
-  }, [items, ready]);
+    if (ready) writeStorage(storageKey, items);
+  }, [items, ready, storageKey]);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -63,42 +72,61 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback(
     (item: Omit<CartItem, "quantity">, quantity = 1) => {
-      setItems((prev) => {
-        const existing = prev.find((row) => row.key === item.key);
-        if (existing) {
-          return prev.map((row) =>
-            row.key === item.key ? { ...row, ...item, quantity: row.quantity + quantity } : row,
-          );
-        }
-        return [...prev, { ...item, quantity }];
+      if (!ready) {
+        showToast("Загружаем вашу корзину — попробуйте ещё раз через секунду.");
+        return;
+      }
+
+      setStoredState((previous) => {
+        const currentItems = previous?.key === storageKey ? previous.items : [];
+        const existing = currentItems.find((row) => row.key === item.key);
+        const nextItems = existing
+          ? currentItems.map((row) =>
+              row.key === item.key ? { ...row, ...item, quantity: row.quantity + quantity } : row,
+            )
+          : [...currentItems, { ...item, quantity }];
+        return { key: storageKey, items: nextItems };
       });
       showToast(`${item.name} — добавлено в корзину`);
     },
-    [showToast],
+    [ready, showToast, storageKey],
   );
 
   const removeItem = useCallback((key: string) => {
-    setItems((prev) => prev.filter((row) => row.key !== key));
-  }, []);
+    if (!ready) return;
+    setStoredState((previous) => {
+      if (!previous || previous.key !== storageKey) return previous;
+      return { ...previous, items: previous.items.filter((row) => row.key !== key) };
+    });
+  }, [ready, storageKey]);
 
   const updateQuantity = useCallback(
     (key: string, quantity: number) => {
+      if (!ready) return;
       if (quantity <= 0) {
         removeItem(key);
         return;
       }
-      setItems((prev) => prev.map((row) => (row.key === key ? { ...row, quantity } : row)));
+      setStoredState((previous) => {
+        if (!previous || previous.key !== storageKey) return previous;
+        return {
+          ...previous,
+          items: previous.items.map((row) => (row.key === key ? { ...row, quantity } : row)),
+        };
+      });
     },
-    [removeItem],
+    [ready, removeItem, storageKey],
   );
 
-  const clearCart = useCallback(() => setItems([]), []);
+  const clearCart = useCallback(() => {
+    if (!ready) return;
+    setStoredState((previous) =>
+      previous?.key === storageKey ? { ...previous, items: [] } : previous,
+    );
+  }, [ready, storageKey]);
 
   const count = useMemo(() => items.reduce((sum, row) => sum + row.quantity, 0), [items]);
-  const total = useMemo(
-    () => items.reduce((sum, row) => sum + row.price * row.quantity, 0),
-    [items],
-  );
+  const total = useMemo(() => items.reduce((sum, row) => sum + row.price * row.quantity, 0), [items]);
 
   const value: CartContextValue = {
     items,

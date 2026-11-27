@@ -26,6 +26,31 @@ export function removeStorage(key: string): void {
   }
 }
 
+export function userStorageKey(key: string, userId: string | null): string {
+  return `${key}:${userId ? `user:${encodeURIComponent(userId)}` : "guest"}`;
+}
+
+/**
+ * Reads account-scoped data. Old unscoped data is migrated to the guest bucket,
+ * never to an account, because its original owner cannot be determined safely.
+ */
+export function readUserStorage<T>(key: string, userId: string | null, fallback: T): T {
+  const scopedKey = userStorageKey(key, userId);
+  const scopedValue = readStorage<T | null>(scopedKey, null);
+  if (scopedValue !== null) return scopedValue;
+
+  if (userId === null) {
+    const legacyValue = readStorage<T | null>(key, null);
+    if (legacyValue !== null) {
+      writeStorage(scopedKey, legacyValue);
+      removeStorage(key);
+      return legacyValue;
+    }
+  }
+
+  return fallback;
+}
+
 export const STORAGE_KEYS = {
   cart: "noir-bijoux:cart",
   builds: "noir-bijoux:builds",

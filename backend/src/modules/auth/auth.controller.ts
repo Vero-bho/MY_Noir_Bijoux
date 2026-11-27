@@ -10,6 +10,7 @@ export function me(req: Request, res: Response, next: NextFunction) {
       email: req.authUser.email,
       fullName: req.authUser.fullName,
       phone: req.authUser.phone,
+      avatarUrl: req.authUser.avatarUrl ?? null,
       role: req.authUser.role,
     });
   } catch (error) {

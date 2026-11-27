@@ -21,8 +21,16 @@ export default function ProfileSidebar() {
   return (
     <aside className="h-fit space-y-4">
       <div className="flex items-center gap-4 rounded-2xl border border-brand-plum bg-brand-purple/40 p-5">
-        <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-brand-mauve bg-brand-plum text-2xl text-brand-mauve">
-          𝒩
+        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-brand-mauve bg-brand-plum text-2xl text-brand-mauve">
+          <span>𝒩</span>
+          {user?.avatarUrl && (
+            <img
+              src={user.avatarUrl}
+              alt="Фото профиля"
+              className="absolute inset-0 h-full w-full object-cover"
+              onError={(event) => { event.currentTarget.style.display = "none"; }}
+            />
+          )}
         </div>
         <div className="min-w-0">
           <p className="truncate text-xl text-brand-white">{user?.fullName || "Профиль"}</p>

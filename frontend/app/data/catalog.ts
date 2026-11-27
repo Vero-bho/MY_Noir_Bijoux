@@ -10,7 +10,7 @@ export const catalogProducts: CatalogProduct[] = [
     material: "Ювелирный сплав",
     price: 3200,
     image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/bracelet-dark-star.png",
-    description: "Браслет из цепи с шармом-звездой. Доступны размеры 16, 17 и 18 см.",
+    description: "Браслет из цепи с шармом-звездой ручной сборки Noir Bijoux. Выберите размер 16, 17 или 18 см и добавьте украшение в заказ.",
   },
   {
     id: 2,
@@ -21,7 +21,7 @@ export const catalogProducts: CatalogProduct[] = [
     material: "Серебро 925",
     price: 3900,
     image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/bracelet-lilith.png",
-    description: "Браслет из черных бусин с серебряным шармом. Доступны размеры 16, 17 и 18 см.",
+    description: "Браслет из чёрных бусин с серебряным шармом ручной сборки Noir Bijoux. Доступны размеры 16, 17 и 18 см — выберите подходящий при заказе.",
   },
   {
     id: 3,
@@ -32,7 +32,7 @@ export const catalogProducts: CatalogProduct[] = [
     material: "Чёрный родий",
     price: 3400,
     image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/earrings-black-rose.png",
-    description: "Серьги с тёмными камнями и фурнитурой с покрытием чёрным родием.",
+    description: "Серьги с тёмными камнями и фурнитурой с покрытием чёрным родием. Авторская ручная сборка Noir Bijoux — изучите детали и оформите заказ онлайн.",
   },
   {
     id: 4,
@@ -43,7 +43,7 @@ export const catalogProducts: CatalogProduct[] = [
     material: "Серебро 925",
     price: 5200,
     image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/necklace-onyx-drop.png",
-    description: "Колье с подвеской из чёрного оникса. Доступны длины 35 см — чокер и 60 см — матине.",
+    description: "Колье с подвеской из чёрного оникса и фурнитурой из серебра 925 пробы. Выберите длину 35 см (чокер) или 60 см (матине) и оформите заказ.",
   },
   {
     id: 5,
@@ -54,7 +54,7 @@ export const catalogProducts: CatalogProduct[] = [
     material: "Серебро 925",
     price: 4500,
     image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/catalog/necklace-rose.png",
-    description: "Колье на цепочке с подвеской-розой. Доступны длины 35 см — чокер и 60 см — матине.",
+    description: "Колье на цепочке с подвеской-розой ручной сборки Noir Bijoux. Доступны длины 35 см (чокер) и 60 см (матине) — выберите вариант при заказе.",
   },
 ];
 

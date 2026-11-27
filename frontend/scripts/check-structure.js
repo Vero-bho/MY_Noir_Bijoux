@@ -45,9 +45,12 @@ const REQUIRED = [
   ["app/data/delivery.ts", "способы доставки"],
   ["app/data/demoBuilds.ts", "локальные сохранённые сборки"],
   ["app/data/masterInfo.ts", "страница о мастере"],
-  ["app/routes/login.tsx", "страница входа без авторизации"],
-  ["app/routes/register.tsx", "страница регистрации без создания аккаунта"],
-  ["app/routes/profile.settings.tsx", "настройки профиля без изменения аккаунта"],
+  ["app/routes/login.tsx", "вход через Supabase Auth"],
+  ["app/routes/register.tsx", "регистрация через Supabase Auth"],
+  ["app/hooks/useAuth.tsx", "восстановление сессии и состояние аккаунта"],
+  ["app/lib/supabase.ts", "Supabase browser client"],
+  ["scripts/check-seo.js", "автоматическая проверка robots, sitemap и meta"],
+  ["app/routes/profile.settings.tsx", "просмотр профиля и выход из аккаунта"],
   ["public", "статические файлы сайта"],
   ["../.github/workflows/build.yml", "workflow монорепозитория"],
 ];
@@ -110,7 +113,7 @@ else bad("node_modules", "перейдите в frontend и выполните n
 const hasEnv = fs.existsSync(path.join(ROOT, ".env"));
 console.log(
   `  ${hasEnv ? "✔" : "—"} .env ${
-    hasEnv ? "— задан локально" : "— необязателен для запуска frontend"
+    hasEnv ? "— задан локально" : "— нужен для работы Supabase Auth"
   }`
 );
 

@@ -54,6 +54,8 @@ export default function ProductPage() {
         <img
           src={product.image}
           alt={product.name}
+          fetchPriority="high"
+          decoding="async"
           className="w-full rounded-3xl border border-brand-plum bg-brand-purple/40 object-cover"
         />
 

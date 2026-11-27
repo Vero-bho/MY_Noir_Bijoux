@@ -62,6 +62,13 @@ async function main() {
   check("Все модели Prisma сопоставлены с таблицами SQL", models.length === tables.length && schemaPrisma.includes('provider = "postgresql"'));
   check("Полный SQL для пустого Supabase-проекта содержит все таблицы", (allInOne.match(/CREATE TABLE "/g) ?? []).length === 12);
   check("PostgreSQL-миграция сохранена", fs.existsSync(path.join(MIGRATION_DIR, "20261007120000_init", "migration.sql")));
+  check(
+    "Схема пользователя связана с Supabase Auth без обязательного пароля приложения",
+    /supabaseUid\s+String\?\s+@unique\s+@db\.Uuid/.test(schemaPrisma) &&
+      /password\s+String\?/.test(schemaPrisma) &&
+      /"supabaseUid" UUID/.test(schema) &&
+      /"password" VARCHAR\(255\),/.test(schema),
+  );
 
   const dataCounts = {
     categories: 4,
@@ -93,13 +100,26 @@ async function main() {
   check("Миграция Prisma совпадает с числом таблиц SQL", (migration.match(/CREATE TABLE "\w+"/g) ?? []).length === 12);
   check("PostgreSQL остаётся основной СУБД; локальная БД не добавлена", !fs.existsSync(path.join(BACKEND, "docker-compose.databases.yml")) && !fs.existsSync(path.join(BACKEND, "sql")));
 
-  const authFiles = [
+  const authMigrationPath = path.join(MIGRATION_DIR, "20261008120000_supabase_auth", "migration.sql");
+  const authMigration = read(authMigrationPath);
+  const requiredAuthFiles = [
     "src/modules/auth/auth.routes.ts",
+    "src/modules/auth/auth.service.ts",
     "src/middleware/auth.ts",
-    "src/utils/jwt.ts",
-    "src/utils/password.ts",
+    "src/types/auth.ts",
   ];
-  check("Исполняемые файлы регистрации, JWT и паролей удалены", authFiles.every((file) => !fs.existsSync(path.join(BACKEND, file))));
+  check("Supabase Auth backend files are present", requiredAuthFiles.every((file) => fs.existsSync(path.join(BACKEND, file))));
+  check(
+    "Миграция Auth добавляет связь без сброса и удаления данных",
+    authMigration.includes('ADD COLUMN IF NOT EXISTS "supabaseUid" UUID') &&
+      authMigration.includes('ALTER COLUMN "password" DROP NOT NULL') &&
+      !/\b(DROP TABLE|TRUNCATE|DELETE FROM)\b/i.test(authMigration),
+  );
+  const retiredCredentialFiles = ["src/utils/jwt.ts", "src/utils/password.ts"];
+  check(
+    "Собственные JWT и парольные утилиты не используются",
+    retiredCredentialFiles.every((file) => !fs.existsSync(path.join(BACKEND, file))),
+  );
   const imageFiles = listFiles(path.join(ROOT, "frontend", "public"));
   const nonPngImages = imageFiles.filter((file) => /\.(svg|jpe?g|webp|gif|ico|avif|bmp)$/i.test(file));
   check("Во frontend/public нет SVG и других форматов изображений", nonPngImages.length === 0, nonPngImages.map((file) => path.relative(ROOT, file)).join(", "));

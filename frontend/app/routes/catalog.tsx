@@ -13,7 +13,7 @@ export function meta({}: Route.MetaArgs) {
     {
       name: "description",
       content:
-        "Выберите авторские браслеты, колье и серьги Noir Bijoux или создайте своё украшение в онлайн-конструкторе.",
+        "Сравните авторские колье, браслеты и серьги Noir Bijoux по материалам и цене, примените фильтры каталога или создайте своё украшение в онлайн-конструкторе.",
     },
   ];
 }
@@ -45,6 +45,7 @@ export default function CatalogPage() {
         />
 
         <div>
+          <h2 className="sr-only">Список изделий</h2>
           <p className="mb-6 text-lg text-brand-mauve">
             Найдено изделий: <span className="text-brand-white">{filters.filtered.length}</span> из{" "}
             {catalogProducts.length}

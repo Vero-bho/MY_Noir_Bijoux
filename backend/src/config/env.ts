@@ -16,6 +16,7 @@ export const env = {
     .map((origin) => origin.trim())
     .filter(Boolean),
   nodeEnv: process.env.NODE_ENV ?? "development",
+  // Needed only by authenticated API routes; keep empty in isolated unit tests.
   supabaseUrl: process.env.SUPABASE_URL ?? "",
   supabaseAnonKey: process.env.SUPABASE_ANON_KEY ?? "",
 };

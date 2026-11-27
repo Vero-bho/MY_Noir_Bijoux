@@ -4,8 +4,9 @@ CREATE SCHEMA IF NOT EXISTS "public";
 
 CREATE TABLE "users" (
     "id" SERIAL NOT NULL,
+    "supabaseUid" UUID,
     "email" VARCHAR(150) NOT NULL,
-    "password" VARCHAR(255) NOT NULL,
+    "password" VARCHAR(255),
     "fullName" VARCHAR(150) NOT NULL,
     "phone" VARCHAR(30),
     "avatarUrl" VARCHAR(400),
@@ -139,6 +140,8 @@ CREATE TABLE "chat_messages" (
 
     CONSTRAINT "chat_messages_pkey" PRIMARY KEY ("id")
 );
+
+CREATE UNIQUE INDEX "users_supabaseUid_key" ON "users"("supabaseUid");
 
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 

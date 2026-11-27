@@ -19,7 +19,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           className={[
             "w-full rounded-xl border bg-brand-bg/60 px-4 py-3 text-lg text-brand-white",
-            "placeholder:text-brand-mauve/50 focus:outline-none",
+            "placeholder:text-brand-mauve/50",
             error ? "border-red-400" : "border-brand-plum focus:border-brand-mauve",
             className,
           ].join(" ")}

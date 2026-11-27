@@ -9,7 +9,8 @@ import {
 
 import type { CartItem, SavedBuild } from "~/types";
 import { demoBuilds } from "~/data/demoBuilds";
-import { STORAGE_KEYS, readStorage, writeStorage } from "~/lib/storage";
+import { readUserStorage, userStorageKey, writeStorage, STORAGE_KEYS } from "~/lib/storage";
+import { useAuth } from "~/hooks/useAuth";
 
 interface BuildsContextValue {
   builds: SavedBuild[];
@@ -20,29 +21,54 @@ interface BuildsContextValue {
   toCartItem: (build: SavedBuild) => Omit<CartItem, "quantity">;
 }
 
+interface ScopedBuildsState {
+  key: string;
+  builds: SavedBuild[];
+}
+
 const BuildsContext = createContext<BuildsContextValue | undefined>(undefined);
 
 export function BuildsProvider({ children }: { children: ReactNode }) {
-  const [builds, setBuilds] = useState<SavedBuild[]>([]);
-  const [ready, setReady] = useState(false);
+  const { user, loading: authLoading } = useAuth();
+  const userId = user?.supabaseUid ?? null;
+  const storageKey = userStorageKey(STORAGE_KEYS.builds, userId);
+  const [storedState, setStoredState] = useState<ScopedBuildsState | null>(null);
+
+  const ready = !authLoading && storedState?.key === storageKey;
+  const builds = ready ? storedState.builds : [];
 
   useEffect(() => {
+    if (authLoading) return;
 
-    setBuilds(readStorage<SavedBuild[]>(STORAGE_KEYS.builds, demoBuilds));
-    setReady(true);
-  }, []);
+    const fallback = userId ? [] : demoBuilds;
+    setStoredState({
+      key: storageKey,
+      builds: readUserStorage<SavedBuild[]>(STORAGE_KEYS.builds, userId, fallback),
+    });
+  }, [authLoading, storageKey, userId]);
 
   useEffect(() => {
-    if (ready) writeStorage(STORAGE_KEYS.builds, builds);
-  }, [builds, ready]);
+    if (ready) writeStorage(storageKey, builds);
+  }, [builds, ready, storageKey]);
 
   const saveBuild = useCallback((build: SavedBuild) => {
-    setBuilds((prev) => [build, ...prev.filter((row) => row.id !== build.id)]);
-  }, []);
+    if (!ready) return;
+    setStoredState((previous) => {
+      const currentBuilds = previous?.key === storageKey ? previous.builds : [];
+      return {
+        key: storageKey,
+        builds: [build, ...currentBuilds.filter((row) => row.id !== build.id)],
+      };
+    });
+  }, [ready, storageKey]);
 
   const removeBuild = useCallback((id: string) => {
-    setBuilds((prev) => prev.filter((row) => row.id !== id));
-  }, []);
+    if (!ready) return;
+    setStoredState((previous) => {
+      if (!previous || previous.key !== storageKey) return previous;
+      return { ...previous, builds: previous.builds.filter((row) => row.id !== id) };
+    });
+  }, [ready, storageKey]);
 
   const isSaved = useCallback(
     (article: string) => builds.some((row) => row.article === article),

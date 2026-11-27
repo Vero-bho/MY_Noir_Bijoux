@@ -13,13 +13,18 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function CartPage() {
-  const { items, total, count, updateQuantity, removeItem, clearCart } = useCart();
+  const { items, total, count, ready, updateQuantity, removeItem, clearCart } = useCart();
 
   return (
     <Layout>
-      <SectionTitle title="Корзина" subtitle={`Позиций в корзине: ${count}`} />
+      <SectionTitle
+        title="Корзина"
+        subtitle={ready ? `Позиций в корзине: ${count}` : "Загружаем вашу корзину…"}
+      />
 
-      {items.length === 0 ? (
+      {!ready ? (
+        <p className="text-lg text-brand-mauve" role="status">Загружаем вашу корзину…</p>
+      ) : items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-brand-plum p-12 text-center">
           <p className="text-2xl text-brand-mauve">Корзина пока пуста</p>
           <p className="mt-3 text-lg text-brand-mauve/80">

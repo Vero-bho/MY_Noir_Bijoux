@@ -14,7 +14,7 @@ export function meta({}: Route.MetaArgs) {
     {
       name: "description",
       content:
-        "Визуальный конструктор авторской бижутерии: соберите украшение из цепочек, подвесок и камней и закажите с доставкой.",
+        "Соберите колье, браслет, серьги или кольцо в конструкторе Noir Bijoux: выберите цепочки, подвески и камни, узнайте цену и оформите заказ с доставкой.",
     },
   ];
 }
@@ -60,6 +60,8 @@ export default function Home() {
             <img
               src={heroProduct.image}
               alt={heroProduct.name}
+              fetchPriority="high"
+              decoding="async"
               onError={(event) => handleAssetError(event, heroProduct.image)}
               className="h-full w-full object-cover"
             />

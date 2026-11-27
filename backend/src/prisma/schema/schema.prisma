@@ -11,6 +11,7 @@ model User {
   id          Int      @id @default(autoincrement())
   supabaseUid String?  @unique @db.Uuid
   email       String   @unique @db.VarChar(150)
+  // Passwords are managed only by Supabase Auth; this nullable column is retained for a safe migration.
   password    String?  @db.VarChar(255)
   fullName    String   @db.VarChar(150)
   phone       String?  @db.VarChar(30)

@@ -49,8 +49,23 @@ export default function Header() {
         <div className="flex items-center gap-4 text-lg md:text-xl">
           {user ? (
             <>
-              <NavLink to="/profile/settings" className={linkClass} title={user.email}>
-                {user.fullName || "Профиль"}
+              <NavLink
+                to="/profile/settings"
+                className={({ isActive }) => `${linkClass({ isActive })} inline-flex items-center gap-2`}
+                title={user.email}
+              >
+                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-brand-mauve bg-brand-plum text-sm text-brand-mauve">
+                  <span>𝒩</span>
+                  {user.avatarUrl && (
+                    <img
+                      src={user.avatarUrl}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover"
+                      onError={(event) => { event.currentTarget.style.display = "none"; }}
+                    />
+                  )}
+                </span>
+                <span>{user.fullName || "Профиль"}</span>
               </NavLink>
               <button type="button" onClick={logOut} className="hidden text-brand-mauve hover:text-brand-white md:inline">
                 Выйти

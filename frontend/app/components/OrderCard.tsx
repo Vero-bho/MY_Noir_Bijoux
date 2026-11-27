@@ -14,7 +14,7 @@ export default function OrderCard({ order }: OrderCardProps) {
     <article className="rounded-2xl border border-brand-plum bg-brand-purple/40 p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h4 className="mb-2 text-2xl font-normal text-brand-white">Заказ № {order.orderNumber}</h4>
+          <h2 className="mb-2 text-2xl font-normal text-brand-white">Заказ № {order.orderNumber}</h2>
           <p className="text-lg text-brand-mauve">Дата: {formatDate(order.createdAt)}</p>
           <p className="text-lg text-brand-mauve">Сумма: {formatPrice(order.total)}</p>
           <p className="text-lg text-brand-mauve">Получение: {order.deliveryType}</p>

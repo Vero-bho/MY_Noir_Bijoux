@@ -14,20 +14,23 @@ async function main() {
 
   try {
     const paths = [
-      ["POST", "/api/auth/login"],
-      ["POST", "/api/auth/register"],
-      ["GET", "/api/profile"],
-      ["GET", "/api/favorites"],
-      ["GET", "/api/admin/orders"],
-      ["GET", "/api/orders/my"],
-      ["GET", "/api/builds/my"],
+      { method: "POST", path: "/api/auth/login", expected: 404 },
+      { method: "POST", path: "/api/auth/register", expected: 404 },
+      { method: "GET", path: "/api/profile", expected: 404 },
+      { method: "GET", path: "/api/favorites", expected: 404 },
+      { method: "GET", path: "/api/admin/orders", expected: 404 },
+      { method: "GET", path: "/api/orders/my", expected: 404 },
+      { method: "GET", path: "/api/builds/my", expected: 404 },
+      { method: "GET", path: "/api/auth/me", expected: 401 },
+      { method: "GET", path: "/api/orders/mine", expected: 401 },
     ];
 
-    for (const [method, path] of paths) {
+    for (const { method, path, expected } of paths) {
       const response = await fetch(`${base}${path}`, { method });
-      const passed = response.status === 404;
+      const passed = response.status === expected;
       checks.push(passed);
-      console.log(`  ${passed ? "✔" : "✘"} ${method} ${path} отсутствует в API (HTTP ${response.status})`);
+      const expectation = expected === 401 ? "защищён авторизацией" : "отсутствует в API";
+      console.log(`  ${passed ? "✔" : "✘"} ${method} ${path} ${expectation} (HTTP ${response.status})`);
     }
   } finally {
     await new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));

@@ -1,3 +1,5 @@
+-- Link application profiles to Supabase Auth users without storing passwords here.
+-- Existing password values are preserved, but made nullable; new profiles store NULL.
 ALTER TABLE "users"
   ALTER COLUMN "password" DROP NOT NULL;
 

@@ -20,6 +20,10 @@ const files = [
   "src/middleware/notFound.ts",
   "src/middleware/validate.ts",
   "src/modules/health/health.routes.ts",
+  "src/modules/auth/auth.routes.ts",
+  "src/modules/auth/auth.service.ts",
+  "src/middleware/auth.ts",
+  "src/types/auth.ts",
   "src/modules/products/products.routes.ts",
   "src/modules/components/components.routes.ts",
   "src/modules/builds/builds.routes.ts",
@@ -29,6 +33,7 @@ const files = [
   "src/prisma/client.ts",
   "src/prisma/seed.ts",
   "src/prisma/migrations/20261007120000_init/migration.sql",
+  "src/prisma/migrations/20261008120000_supabase_auth/migration.sql",
   "sql-postgres/00_create_all_simple.sql",
   "sql-postgres/01_schema.sql",
   "sql-postgres/02_indexes.sql",
@@ -42,11 +47,9 @@ const files = [
 ];
 
 const retired = [
-  "src/modules/auth",
   "src/modules/admin",
   "src/modules/favorites",
   "src/modules/profile",
-  "src/middleware/auth.ts",
   "src/utils/jwt.ts",
   "src/utils/password.ts",
   "src/config/swagger.ts",

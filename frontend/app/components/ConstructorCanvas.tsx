@@ -9,8 +9,8 @@ interface ConstructorCanvasProps {
 
 function canvasLayerZ(component: JewelryComponent): number {
   if (component.jewelryType === "ring") {
-    if (component.slot === "profile") return 1;
-    if (component.slot === "stone") return 20;
+    if (component.slot === "stone") return 100;
+    return Math.min(Math.max(Number(component.layerZ) || 1, 1), 99);
   }
 
   return Number(component.layerZ) || 0;

@@ -7,7 +7,7 @@ export function meta({}: Route.MetaArgs) {
     { title: "Конструктор колье — Noir Bijoux" },
     {
       name: "description",
-      content: "Соберите колье Noir Bijoux и выберите длину 35 или 60 см.",
+      content: "Соберите колье Noir Bijoux: выберите основу — чокер, цепочку или бусины — и добавьте подвеску. Проверьте состав и цену перед заказом."
     },
   ];
 }

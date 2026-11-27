@@ -7,7 +7,7 @@ export function meta({}: Route.MetaArgs) {
     { title: "Конструктор браслета — Noir Bijoux" },
     {
       name: "description",
-      content: "Соберите браслет Noir Bijoux и выберите размер 16, 17 или 18 см.",
+      content: "Создайте браслет Noir Bijoux: выберите основу из бусин, добавьте шармы и подберите размер 16, 17 или 18 см. Конструктор покажет итоговую цену."
     },
   ];
 }

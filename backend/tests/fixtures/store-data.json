@@ -190,7 +190,7 @@
       "id": 9,
       "name": "Бусины из оникса",
       "jewelryType": "necklace",
-      "slot": "beads",
+      "slot": "chain",
       "materialId": null,
       "price": 1100,
       "imageUrl": "/assets/components/necklace/beads-onyx.png",
@@ -557,7 +557,7 @@
       "materialId": null,
       "price": 1200,
       "imageUrl": "/assets/components/ring/stone-onyx-gold.png",
-      "layerZ": 6,
+      "layerZ": 20,
       "isActive": true
     },
     {
@@ -568,7 +568,7 @@
       "materialId": null,
       "price": 1200,
       "imageUrl": "/assets/components/ring/stone-onyx-silver.png",
-      "layerZ": 6,
+      "layerZ": 20,
       "isActive": true
     },
     {
@@ -579,7 +579,7 @@
       "materialId": null,
       "price": 1500,
       "imageUrl": "/assets/components/ring/stone-pearl.png",
-      "layerZ": 6,
+      "layerZ": 20,
       "isActive": true
     },
     {

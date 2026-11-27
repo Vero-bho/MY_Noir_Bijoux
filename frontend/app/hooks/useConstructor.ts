@@ -49,15 +49,21 @@ export function useConstructor(slug: JewelrySlug): ConstructorState {
     api
       .get<{ items?: Array<Partial<JewelryComponent>> }>(`/components?type=${encodeURIComponent(slug)}`)
       .then((response) => {
-        const rows = (response.items ?? []).map((row) => ({
-          id: Number(row.id),
-          name: String(row.name ?? ""),
-          jewelryType: row.jewelryType as JewelrySlug,
-          slot: row.slot as ComponentSlot,
-          price: Number(row.price ?? 0),
-          image: row.image ? String(row.image) : undefined,
-          layerZ: Number(row.layerZ ?? 0),
-        }));
+        const rows = (response.items ?? []).map((row) => {
+          const rawSlot = String(row.slot ?? "");
+          const slot = slug === "necklace" && rawSlot === "beads" ? "chain" : rawSlot;
+          const layerZ = Number(row.layerZ ?? 0);
+
+          return {
+            id: Number(row.id),
+            name: String(row.name ?? ""),
+            jewelryType: slug,
+            slot: slot as ComponentSlot,
+            price: Number(row.price ?? 0),
+            image: row.image ? String(row.image) : undefined,
+            layerZ: slug === "ring" && slot === "stone" ? Math.max(layerZ, 20) : layerZ,
+          };
+        });
         if (active && rows.length > 0) setRemoteComponents(rows);
       })
       .catch(() => undefined);

@@ -61,7 +61,7 @@ export function useConstructor(slug: JewelrySlug): ConstructorState {
             slot: slot as ComponentSlot,
             price: Number(row.price ?? 0),
             image: row.image ? String(row.image) : undefined,
-            layerZ: slug === "ring" && slot === "stone" ? Math.max(layerZ, 20) : layerZ,
+            layerZ: (slug === "ring" || slug === "earrings") && slot === "stone" ? Math.max(layerZ, 20) : layerZ,
           };
         });
         if (active && rows.length > 0) setRemoteComponents(rows);
@@ -177,6 +177,7 @@ export function useConstructor(slug: JewelrySlug): ConstructorState {
       price: build.totalPrice,
       article: build.article,
       image: build.components.find((component) => component.image)?.image,
+      buildComponents: build.components,
     };
     addItem(cartItem);
   }, [toSavedBuild, addItem]);

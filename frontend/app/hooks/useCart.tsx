@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-import type { CartItem } from "~/types";
+import type { CartItem, SavedBuild } from "~/types";
 import { STORAGE_KEYS, readStorage, writeStorage } from "~/lib/storage";
 
 interface CartContextValue {
@@ -36,7 +36,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
-    setItems(readStorage<CartItem[]>(STORAGE_KEYS.cart, []));
+    const storedCart = readStorage<CartItem[]>(STORAGE_KEYS.cart, []);
+    const storedBuilds = readStorage<SavedBuild[]>(STORAGE_KEYS.builds, []);
+    const hydratedCart = storedCart.map((item) => {
+      if (item.kind !== "build" || item.buildComponents?.length || !item.article) return item;
+      const build = storedBuilds.find((savedBuild) => savedBuild.article === item.article);
+      if (!build) return item;
+      return {
+        ...item,
+        image: item.image ?? build.components.find((component) => component.image)?.image,
+        buildComponents: build.components,
+      };
+    });
+    setItems(hydratedCart);
     setReady(true);
   }, []);
 
@@ -55,7 +67,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const existing = prev.find((row) => row.key === item.key);
         if (existing) {
           return prev.map((row) =>
-            row.key === item.key ? { ...row, quantity: row.quantity + quantity } : row,
+            row.key === item.key ? { ...row, ...item, quantity: row.quantity + quantity } : row,
           );
         }
         return [...prev, { ...item, quantity }];

@@ -73,6 +73,7 @@ export interface CartItem {
   quantity: number;
   image?: string;
   article?: string;
+  buildComponents?: SavedBuild["components"];
 }
 
 export type DeliveryType = "Самовывоз" | "Курьер" | "Пункт выдачи";

@@ -436,7 +436,7 @@
       "materialId": null,
       "price": 1500,
       "imageUrl": "/assets/components/earrings/stone-black-rose.png",
-      "layerZ": 5,
+      "layerZ": 20,
       "isActive": true
     },
     {
@@ -447,7 +447,7 @@
       "materialId": null,
       "price": 900,
       "imageUrl": "/assets/components/earrings/stone-cross.png",
-      "layerZ": 5,
+      "layerZ": 20,
       "isActive": true
     },
     {
@@ -458,7 +458,7 @@
       "materialId": null,
       "price": 1000,
       "imageUrl": "/assets/components/earrings/stone-onyx.png",
-      "layerZ": 5,
+      "layerZ": 20,
       "isActive": true
     },
     {
@@ -469,7 +469,7 @@
       "materialId": null,
       "price": 1100,
       "imageUrl": "/assets/components/earrings/stone-pearle.png",
-      "layerZ": 5,
+      "layerZ": 20,
       "isActive": true
     },
     {

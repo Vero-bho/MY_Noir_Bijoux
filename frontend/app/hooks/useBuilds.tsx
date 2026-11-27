@@ -58,6 +58,7 @@ export function BuildsProvider({ children }: { children: ReactNode }) {
       price: build.totalPrice,
       article: build.article,
       image: build.components.find((component) => component.image)?.image,
+      buildComponents: build.components,
     }),
     [],
   );

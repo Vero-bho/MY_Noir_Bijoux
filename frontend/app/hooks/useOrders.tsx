@@ -3,12 +3,14 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
 
 import type { Order, OrderItem, OrderStatus } from "~/types";
-import { STORAGE_KEYS, readStorage, writeStorage } from "~/lib/storage";
+import { getScopedStorageKey, STORAGE_KEYS, readStorage, writeStorage } from "~/lib/storage";
+import { useAuth } from "./useAuth";
 
 export interface NewOrderInput {
   customerName: string;
@@ -34,17 +36,24 @@ interface OrdersContextValue {
 const OrdersContext = createContext<OrdersContextValue | undefined>(undefined);
 
 export function OrdersProvider({ children }: { children: ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
+  const storageKey = useMemo(
+    () => getScopedStorageKey(STORAGE_KEYS.orders, user?.supabaseUid),
+    [user?.supabaseUid],
+  );
   const [orders, setOrders] = useState<Order[]>([]);
-  const [ready, setReady] = useState(false);
+  const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null);
+  const ready = !authLoading && loadedStorageKey === storageKey;
 
   useEffect(() => {
-    setOrders(readStorage<Order[]>(STORAGE_KEYS.orders, []));
-    setReady(true);
-  }, []);
+    if (authLoading) return;
+    setOrders(readStorage<Order[]>(storageKey, []));
+    setLoadedStorageKey(storageKey);
+  }, [authLoading, storageKey]);
 
   useEffect(() => {
-    if (ready) writeStorage(STORAGE_KEYS.orders, orders);
-  }, [orders, ready]);
+    if (ready) writeStorage(storageKey, orders);
+  }, [orders, ready, storageKey]);
 
   const addOrder = useCallback((input: NewOrderInput, persisted?: PersistedOrderInfo) => {
     const order: Order = {
@@ -55,16 +64,17 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
       ...input,
       total: persisted?.total ?? input.total,
     };
-    setOrders((prev) => [order, ...prev]);
+    if (ready) setOrders((prev) => [order, ...prev]);
     return order;
-  }, []);
+  }, [ready]);
 
+  const visibleOrders = ready ? orders : [];
   const findOrder = useCallback(
-    (orderNumber: string) => orders.find((order) => order.orderNumber === orderNumber),
-    [orders],
+    (orderNumber: string) => visibleOrders.find((order) => order.orderNumber === orderNumber),
+    [visibleOrders],
   );
 
-  const value: OrdersContextValue = { orders, ready, addOrder, findOrder };
+  const value: OrdersContextValue = { orders: visibleOrders, ready, addOrder, findOrder };
   return <OrdersContext.Provider value={value}>{children}</OrdersContext.Provider>;
 }
 

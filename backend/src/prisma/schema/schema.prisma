@@ -19,9 +19,8 @@ model User {
   role        String   @default("client") @db.VarChar(20)
   createdAt   DateTime @default(now()) @db.Timestamp(3)
 
-  builds    Build[]
-  orders    Order[]
-  favorites Favorite[]
+  builds Build[]
+  orders Order[]
 
   @@map("users")
 }
@@ -95,7 +94,6 @@ model Build {
 
   user       User?       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   items      BuildItem[]
-  favorites  Favorite[]
   orderItems OrderItem[]
 
   @@index([userId])
@@ -155,18 +153,6 @@ model OrderItem {
   @@map("order_items")
 }
 
-model Favorite {
-  id        Int      @id @default(autoincrement())
-  userId    Int
-  buildId   Int?
-  createdAt DateTime @default(now()) @db.Timestamp(3)
-
-  user  User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  build Build? @relation(fields: [buildId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-
-  @@index([userId])
-  @@map("favorites")
-}
 
 model PickupPoint {
   id        Int     @id @default(autoincrement())
@@ -179,15 +165,4 @@ model PickupPoint {
 
   @@index([kind, city])
   @@map("pickup_points")
-}
-
-model ChatMessage {
-  id        Int      @id @default(autoincrement())
-  userId    Int?
-  room      String   @db.VarChar(60) @default("support")
-  body      String   @db.VarChar(1000)
-  createdAt DateTime @default(now()) @db.Timestamp(3)
-
-  @@index([room, createdAt])
-  @@map("chat_messages")
 }

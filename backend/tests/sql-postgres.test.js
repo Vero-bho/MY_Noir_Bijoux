@@ -58,9 +58,9 @@ async function main() {
   const models = [...schemaPrisma.matchAll(/^model (\w+) \{/gm)].map((match) => match[1]);
   const tables = [...schema.matchAll(/CREATE TABLE "(\w+)"/g)].map((match) => match[1]);
 
-  check("Prisma и PostgreSQL SQL-схема описывают 12 таблиц", models.length === 12 && tables.length === 12);
+  check("Текущие Prisma и PostgreSQL SQL-схемы описывают 10 используемых таблиц", models.length === 10 && tables.length === 10);
   check("Все модели Prisma сопоставлены с таблицами SQL", models.length === tables.length && schemaPrisma.includes('provider = "postgresql"'));
-  check("Полный SQL для пустого Supabase-проекта содержит все таблицы", (allInOne.match(/CREATE TABLE "/g) ?? []).length === 12);
+  check("Полный SQL для пустого Supabase-проекта создаёт 10 используемых таблиц", (allInOne.match(/CREATE TABLE "/g) ?? []).length === 10);
   check("PostgreSQL-миграция сохранена", fs.existsSync(path.join(MIGRATION_DIR, "20261007120000_init", "migration.sql")));
   check(
     "Схема пользователя связана с Supabase Auth без обязательного пароля приложения",
@@ -91,13 +91,24 @@ async function main() {
   const missingPng = pngPaths.filter((url) => !fs.existsSync(path.join(ROOT, "frontend", "public", url.replace(/^\//, ""))));
   check("Все PNG-пути seed существуют во frontend", pngPaths.length >= 40 && missingPng.length === 0, `ссылок: ${pngPaths.length}`);
 
-  check("Индексы PostgreSQL сохранены", (indexes.match(/CREATE INDEX IF NOT EXISTS/g) ?? []).length === 7);
+  check("Индексы PostgreSQL сохранены", (indexes.match(/CREATE INDEX IF NOT EXISTS/g) ?? []).length === 6);
+  check(
+    "Удалённые таблицы отсутствуют в актуальных Prisma/SQL схемах",
+    !/favorites|chat_messages/i.test(`${schemaPrisma}\\n${schema}\\n${allInOne}\\n${seed}\\n${indexes}\\n${verify}`),
+  );
   check("SQL-проверки содержат запросы к индексам и объёму таблиц", verify.includes("pg_indexes") && verify.includes("pg_total_relation_size"));
   check("SQL-скрипт очистки таблиц сохранён", drop.includes("DROP TABLE IF EXISTS") && drop.includes("CASCADE"));
   check("Скрипты PostgreSQL не содержат команд MSSQL", !/\[dbo\]|\bGO\b|NVARCHAR|GETDATE\(\)/i.test(`${schema}\n${seed}\n${allInOne}`));
 
   const migration = read(path.join(MIGRATION_DIR, "20261007120000_init", "migration.sql"));
-  check("Миграция Prisma совпадает с числом таблиц SQL", (migration.match(/CREATE TABLE "\w+"/g) ?? []).length === 12);
+  check("Историческая init-миграция сохранена без переписывания", (migration.match(/CREATE TABLE "\w+"/g) ?? []).length === 12);
+  const unusedTablesMigrationPath = path.join(MIGRATION_DIR, "20261010120000_remove_unused_tables", "migration.sql");
+  const unusedTablesMigration = read(unusedTablesMigrationPath);
+  check(
+    "Отдельная миграция удаляет неиспользуемые таблицы без CASCADE",
+    unusedTablesMigration.includes('DROP TABLE IF EXISTS "favorites"') &&
+      unusedTablesMigration.includes('DROP TABLE IF EXISTS "chat_messages"'),
+  );
   const previewMigrationPath = path.join(MIGRATION_DIR, "20261009120000_order_item_preview", "migration.sql");
   const previewMigration = read(previewMigrationPath);
   check(

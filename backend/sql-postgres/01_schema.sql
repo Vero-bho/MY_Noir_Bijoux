@@ -111,15 +111,6 @@ CREATE TABLE "order_items" (
     CONSTRAINT "order_items_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "favorites" (
-    "id" SERIAL NOT NULL,
-    "userId" INTEGER NOT NULL,
-    "buildId" INTEGER,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "favorites_pkey" PRIMARY KEY ("id")
-);
-
 CREATE TABLE "pickup_points" (
     "id" SERIAL NOT NULL,
     "kind" VARCHAR(20) NOT NULL,
@@ -130,16 +121,6 @@ CREATE TABLE "pickup_points" (
     "phone" VARCHAR(30),
 
     CONSTRAINT "pickup_points_pkey" PRIMARY KEY ("id")
-);
-
-CREATE TABLE "chat_messages" (
-    "id" SERIAL NOT NULL,
-    "userId" INTEGER,
-    "room" VARCHAR(60) NOT NULL DEFAULT 'support',
-    "body" VARCHAR(1000) NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "chat_messages_pkey" PRIMARY KEY ("id")
 );
 
 CREATE UNIQUE INDEX "users_supabaseUid_key" ON "users"("supabaseUid");
@@ -170,11 +151,7 @@ CREATE INDEX "orders_userId_idx" ON "orders"("userId");
 
 CREATE INDEX "order_items_orderId_idx" ON "order_items"("orderId");
 
-CREATE INDEX "favorites_userId_idx" ON "favorites"("userId");
-
 CREATE INDEX "pickup_points_kind_city_idx" ON "pickup_points"("kind", "city");
-
-CREATE INDEX "chat_messages_room_createdAt_idx" ON "chat_messages"("room", "createdAt");
 
 ALTER TABLE "products" ADD CONSTRAINT "products_categoryId_fkey" FOREIGN KEY ("categoryId") REFERENCES "categories"("id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
@@ -195,10 +172,6 @@ ALTER TABLE "order_items" ADD CONSTRAINT "order_items_orderId_fkey" FOREIGN KEY 
 ALTER TABLE "order_items" ADD CONSTRAINT "order_items_productId_fkey" FOREIGN KEY ("productId") REFERENCES "products"("id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 ALTER TABLE "order_items" ADD CONSTRAINT "order_items_buildId_fkey" FOREIGN KEY ("buildId") REFERENCES "builds"("id") ON DELETE NO ACTION ON UPDATE NO ACTION;
-
-ALTER TABLE "favorites" ADD CONSTRAINT "favorites_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION;
-
-ALTER TABLE "favorites" ADD CONSTRAINT "favorites_buildId_fkey" FOREIGN KEY ("buildId") REFERENCES "builds"("id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 SELECT table_name AS "Таблица"
 FROM information_schema.tables

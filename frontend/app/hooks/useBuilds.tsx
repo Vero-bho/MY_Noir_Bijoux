@@ -3,13 +3,15 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
 
 import type { CartItem, SavedBuild } from "~/types";
 import { demoBuilds } from "~/data/demoBuilds";
-import { STORAGE_KEYS, readStorage, writeStorage } from "~/lib/storage";
+import { getScopedStorageKey, STORAGE_KEYS, readStorage, writeStorage } from "~/lib/storage";
+import { useAuth } from "./useAuth";
 
 interface BuildsContextValue {
   builds: SavedBuild[];
@@ -23,30 +25,44 @@ interface BuildsContextValue {
 const BuildsContext = createContext<BuildsContextValue | undefined>(undefined);
 
 export function BuildsProvider({ children }: { children: ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
+  const isGuest = !user?.supabaseUid;
+  const storageKey = useMemo(
+    () => getScopedStorageKey(STORAGE_KEYS.builds, user?.supabaseUid),
+    [user?.supabaseUid],
+  );
   const [builds, setBuilds] = useState<SavedBuild[]>([]);
-  const [ready, setReady] = useState(false);
+  const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null);
+  const ready = !authLoading && loadedStorageKey === storageKey;
 
   useEffect(() => {
+    if (authLoading) return;
 
-    setBuilds(readStorage<SavedBuild[]>(STORAGE_KEYS.builds, demoBuilds));
-    setReady(true);
-  }, []);
+    // Demo content is shown only in the guest area. It is never exposed as an
+    // account's saved data.
+    const fallback = isGuest ? demoBuilds : [];
+    setBuilds(readStorage<SavedBuild[]>(storageKey, fallback));
+    setLoadedStorageKey(storageKey);
+  }, [authLoading, isGuest, storageKey]);
 
   useEffect(() => {
-    if (ready) writeStorage(STORAGE_KEYS.builds, builds);
-  }, [builds, ready]);
+    if (ready) writeStorage(storageKey, builds);
+  }, [builds, ready, storageKey]);
 
   const saveBuild = useCallback((build: SavedBuild) => {
+    if (!ready) return;
     setBuilds((prev) => [build, ...prev.filter((row) => row.id !== build.id)]);
-  }, []);
+  }, [ready]);
 
   const removeBuild = useCallback((id: string) => {
+    if (!ready) return;
     setBuilds((prev) => prev.filter((row) => row.id !== id));
-  }, []);
+  }, [ready]);
 
+  const visibleBuilds = ready ? builds : [];
   const isSaved = useCallback(
-    (article: string) => builds.some((row) => row.article === article),
-    [builds],
+    (article: string) => visibleBuilds.some((row) => row.article === article),
+    [visibleBuilds],
   );
 
   const toCartItem = useCallback(
@@ -63,7 +79,14 @@ export function BuildsProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const value: BuildsContextValue = { builds, ready, saveBuild, removeBuild, isSaved, toCartItem };
+  const value: BuildsContextValue = {
+    builds: visibleBuilds,
+    ready,
+    saveBuild,
+    removeBuild,
+    isSaved,
+    toCartItem,
+  };
   return <BuildsContext.Provider value={value}>{children}</BuildsContext.Provider>;
 }
 

@@ -9,9 +9,7 @@ UNION ALL SELECT 'builds', COUNT(*) FROM "builds"
 UNION ALL SELECT 'build_items', COUNT(*) FROM "build_items"
 UNION ALL SELECT 'orders', COUNT(*) FROM "orders"
 UNION ALL SELECT 'order_items', COUNT(*) FROM "order_items"
-UNION ALL SELECT 'favorites', COUNT(*) FROM "favorites"
 UNION ALL SELECT 'pickup_points', COUNT(*) FROM "pickup_points"
-UNION ALL SELECT 'chat_messages', COUNT(*) FROM "chat_messages"
 ORDER BY 1;
 
 SELECT
@@ -135,7 +133,7 @@ FROM pg_indexes
 WHERE schemaname = 'public'
   AND tablename IN (
       'products', 'components', 'builds', 'build_items',
-      'orders', 'order_items', 'favorites', 'chat_messages',
+      'orders', 'order_items',
       'users', 'categories', 'materials', 'pickup_points')
 ORDER BY tablename, indexname;
 

@@ -3,13 +3,11 @@ import { prisma } from "./client";
 async function clearDatabase() {
   await prisma.orderItem.deleteMany();
   await prisma.order.deleteMany();
-  await prisma.favorite.deleteMany();
   await prisma.buildItem.deleteMany();
   await prisma.build.deleteMany();
   await prisma.product.deleteMany();
   await prisma.component.deleteMany();
   await prisma.pickupPoint.deleteMany();
-  await prisma.chatMessage.deleteMany();
   await prisma.user.deleteMany();
   await prisma.category.deleteMany();
   await prisma.material.deleteMany();

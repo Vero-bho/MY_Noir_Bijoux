@@ -11,8 +11,6 @@ CREATE INDEX IF NOT EXISTS ix_orders_status ON orders (status);
 CREATE INDEX IF NOT EXISTS ix_order_items_product ON order_items (productId);
 CREATE INDEX IF NOT EXISTS ix_order_items_build ON order_items (buildId);
 
-CREATE INDEX IF NOT EXISTS ix_favorites_build ON favorites (buildId);
-
 SELECT tablename AS "Таблица", indexname AS "Индекс"
 FROM pg_indexes
 WHERE schemaname = 'public'

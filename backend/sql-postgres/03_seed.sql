@@ -1,8 +1,8 @@
 SET search_path = public;
 
 TRUNCATE TABLE
-    "order_items", "orders", "favorites", "build_items", "builds",
-    "products", "components", "pickup_points", "chat_messages",
+    "order_items", "orders", "build_items", "builds",
+    "products", "components", "pickup_points",
     "users", "categories", "materials"
 RESTART IDENTITY CASCADE;
 

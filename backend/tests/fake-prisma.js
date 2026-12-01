@@ -4,7 +4,6 @@ const RELATIONS = {
   user: {
     builds: { model: "build", many: true, foreignKey: "userId" },
     orders: { model: "order", many: true, foreignKey: "userId" },
-    favorites: { model: "favorite", many: true, foreignKey: "userId" },
   },
   category: { products: { model: "product", many: true, foreignKey: "categoryId" } },
   material: {
@@ -23,7 +22,6 @@ const RELATIONS = {
   build: {
     user: { model: "user", many: false, foreignKey: "userId" },
     items: { model: "buildItem", many: true, foreignKey: "buildId" },
-    favorites: { model: "favorite", many: true, foreignKey: "buildId" },
   },
   buildItem: {
     build: { model: "build", many: false, foreignKey: "buildId" },
@@ -38,12 +36,7 @@ const RELATIONS = {
     product: { model: "product", many: false, foreignKey: "productId" },
     build: { model: "build", many: false, foreignKey: "buildId" },
   },
-  favorite: {
-    user: { model: "user", many: false, foreignKey: "userId" },
-    build: { model: "build", many: false, foreignKey: "buildId" },
-  },
   pickupPoint: {},
-  chatMessage: {},
 };
 
 const DEFAULTS = {
@@ -53,11 +46,9 @@ const DEFAULTS = {
   build: { userId: null },
   buildItem: { layerZ: 1 },
   order: { userId: null, status: "new", email: null, address: null, comment: null, pickupPointId: null },
-  favorite: {},
   category: {},
   material: {},
   pickupPoint: { phone: null, workHours: null },
-  chatMessage: {},
 };
 
 const TABLES = Object.keys(RELATIONS);
@@ -203,7 +194,7 @@ function createFakePrisma() {
     const defaults = DEFAULTS[model] ?? {};
     const record = { ...defaults, ...data, id: allocateId(model, data.id) };
 
-    if (model !== "category" && model !== "material" && model !== "pickupPoint" && model !== "chatMessage") {
+    if (model !== "category" && model !== "material" && model !== "pickupPoint") {
       record.createdAt = data.createdAt ?? new Date();
     }
 

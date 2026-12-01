@@ -40,7 +40,6 @@ async function main() {
   check("Добавлены 48 компонентов конструктора", db.component.length === 48);
   check("Добавлены 5 точек получения", db.pickupPoint.length === 5);
   check("Демо-аккаунты не создаются", db.user.length === 0);
-  check("В базе нет избранного, привязанного к аккаунтам", db.favorite.length === 0);
   check("Заказы не создаются фиктивными демо-данными", db.order.length === 0);
   check("Сборки пользователей не создаются фиктивными демо-данными", db.build.length === 0);
 

@@ -9,7 +9,10 @@ import { authErrorMessage } from "~/lib/authError";
 import { isSupabaseConfigured } from "~/lib/supabase";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Вход — Noir Bijoux", name: "robots", content: "noindex, nofollow" }];
+  return [
+    { title: "Вход — Noir Bijoux" },
+    { name: "robots", content: "noindex, nofollow" },
+  ];
 }
 
 export default function LoginPage() {
@@ -76,13 +79,13 @@ export default function LoginPage() {
 
           {!isSupabaseConfigured && (
             <p className="mt-5 rounded-xl border border-amber-700/70 bg-amber-950/30 p-4 text-amber-200" role="status">
-              Supabase Auth не настроен. Заполните VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в frontend/.env и перезапустите frontend.
+              Вход сейчас недоступен. Попробуйте позже.
             </p>
           )}
           {notice && <p className="mt-5 rounded-xl border border-red-400/70 p-4 text-red-200" role="alert">{notice}</p>}
 
           <p className="mt-8 text-center text-lg text-brand-mauve">
-            Нет аккаунта? <Link to="/register" className="text-brand-white hover:text-brand-mauve">Регистрация</Link>
+            Нет аккаунта? <Link to="/register" className="text-brand-white underline underline-offset-4 hover:text-brand-mauve">Регистрация</Link>
           </p>
         </div>
       </div>

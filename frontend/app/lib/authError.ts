@@ -4,8 +4,8 @@ export function authErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error ?? "");
   const normalized = message.toLowerCase();
 
-  if (!isSupabaseConfigured || normalized.includes("supabase auth не настроен")) {
-    return "Авторизация не настроена: добавьте URL проекта и публичный ключ Supabase в frontend/.env.";
+  if (!isSupabaseConfigured || normalized.includes("supabase")) {
+    return "Не удалось выполнить вход. Попробуйте позже.";
   }
   if (normalized.includes("invalid login credentials") || normalized.includes("invalid email or password")) {
     return "Неверный e-mail или пароль.";

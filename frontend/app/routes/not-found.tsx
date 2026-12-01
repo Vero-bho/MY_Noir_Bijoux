@@ -1,10 +1,18 @@
 import type { Route } from "./+types/not-found";
+import { data } from "react-router";
 
 import Layout from "~/components/Layout";
 import Button from "~/components/ui/Button";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Страница не найдена — Noir Bijoux", name: "robots", content: "noindex, nofollow"}];
+  return [
+    { title: "Страница не найдена — Noir Bijoux" },
+    { name: "robots", content: "noindex, nofollow" },
+  ];
+}
+
+export function loader() {
+  return data(null, { status: 404 });
 }
 
 export default function NotFoundPage() {

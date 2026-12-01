@@ -33,6 +33,8 @@ export default function ConstructorCanvas({ title, layers, textOptions }: Constr
             key={component.id}
             src={component.image}
             alt={component.name}
+            loading="lazy"
+            decoding="async"
             onError={(event) => handleAssetError(event, component.image)}
             className="absolute inset-0 h-full w-full object-contain"
             style={{ zIndex: canvasLayerZ(component) }}

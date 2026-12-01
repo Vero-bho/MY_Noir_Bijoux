@@ -106,6 +106,7 @@ CREATE TABLE "order_items" (
     "title" VARCHAR(200) NOT NULL,
     "price" DECIMAL(10,2) NOT NULL,
     "quantity" INTEGER NOT NULL DEFAULT 1,
+    "preview" JSONB,
 
     CONSTRAINT "order_items_pkey" PRIMARY KEY ("id")
 );

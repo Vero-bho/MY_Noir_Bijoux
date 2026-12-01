@@ -48,12 +48,13 @@ export default function ConstructorPanel({ state }: ConstructorPanelProps) {
       </div>
 
       <div className="grid max-h-[430px] grid-cols-2 gap-4 overflow-y-auto pr-1">
-        {activeComponents.map((component) => (
+        {activeComponents.map((component, index) => (
           <ComponentCard
             key={component.id}
             component={component}
             selected={isSelected(component)}
             onToggle={toggle}
+            imagePriority={index === 0}
           />
         ))}
       </div>

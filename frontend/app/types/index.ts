@@ -90,11 +90,24 @@ export interface DeliveryPoint {
 
 export type OrderStatus = "new" | "confirmed" | "making" | "ready" | "done" | "canceled";
 
+export interface OrderPreviewComponent {
+  name: string;
+  image: string;
+  slot: ComponentSlot;
+  layerZ: number;
+}
+
+export interface OrderItemPreview {
+  image?: string;
+  components?: OrderPreviewComponent[];
+}
+
 export interface OrderItem {
   key: string;
   title: string;
   price: number;
   quantity: number;
+  preview?: OrderItemPreview;
 }
 
 export interface Order {

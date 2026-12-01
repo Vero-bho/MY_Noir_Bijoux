@@ -26,7 +26,7 @@ export default function ConstructorStartPage() {
       />
 
       <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
-        {jewelryTypes.map((type) => (
+        {jewelryTypes.map((type, index) => (
           <Link
             key={type.slug}
             to={`/constructor/${type.slug}`}
@@ -40,6 +40,9 @@ export default function ConstructorStartPage() {
               <img
                 src={type.image}
                 alt={type.type}
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
+                decoding="async"
                 onError={(event) => handleAssetError(event, type.image)}
                 className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />

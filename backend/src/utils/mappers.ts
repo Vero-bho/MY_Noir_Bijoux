@@ -70,6 +70,27 @@ export function toDeliveryPointDto(point: AnyRecord) {
   };
 }
 
+function orderItemPreview(item: AnyRecord) {
+  if (item.preview && typeof item.preview === "object" && !Array.isArray(item.preview)) {
+    return item.preview;
+  }
+  if (typeof item.product?.imageUrl === "string" && item.product.imageUrl) {
+    return { image: item.product.imageUrl };
+  }
+
+  const components = (item.build?.items ?? []).flatMap((row: AnyRecord) => {
+    const component = row.component;
+    if (typeof component?.imageUrl !== "string" || !component.imageUrl) return [];
+    return [{
+      name: component.name ?? "Компонент",
+      image: component.imageUrl,
+      slot: component.slot ?? "",
+      layerZ: row.layerZ ?? component.layerZ ?? 1,
+    }];
+  });
+  return components.length ? { components } : null;
+}
+
 export function toOrderDto(order: AnyRecord) {
   return {
     id: order.id,
@@ -91,6 +112,7 @@ export function toOrderDto(order: AnyRecord) {
       quantity: item.quantity,
       productId: item.productId ?? null,
       buildId: item.buildId ?? null,
+      preview: orderItemPreview(item),
     })),
   };
 }

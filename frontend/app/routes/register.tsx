@@ -9,7 +9,10 @@ import { authErrorMessage } from "~/lib/authError";
 import { isSupabaseConfigured } from "~/lib/supabase";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Регистрация — Noir Bijoux", name: "robots", content: "noindex, nofollow" }];
+  return [
+    { title: "Регистрация — Noir Bijoux" },
+    { name: "robots", content: "noindex, nofollow" },
+  ];
 }
 
 export default function RegisterPage() {
@@ -71,7 +74,7 @@ export default function RegisterPage() {
       <div className="flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           <h1 className="text-4xl font-normal">Создать аккаунт</h1>
-          <p className="mb-10 mt-3 text-lg text-brand-mauve">Регистрация защищена Supabase Auth.</p>
+          <p className="mb-10 mt-3 text-lg text-brand-mauve">Создайте аккаунт, чтобы сохранять историю заказов.</p>
 
           <form className="space-y-5" onSubmit={submit}>
             <Input label="Имя и фамилия" name="fullName" autoComplete="name" placeholder="Имя Фамилия" required />
@@ -86,13 +89,13 @@ export default function RegisterPage() {
 
           {!isSupabaseConfigured && (
             <p className="mt-5 rounded-xl border border-amber-700/70 bg-amber-950/30 p-4 text-amber-200" role="status">
-              Supabase Auth не настроен. Заполните VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в frontend/.env и перезапустите frontend.
+              Регистрация сейчас недоступна. Попробуйте позже.
             </p>
           )}
           {notice && <p className="mt-5 rounded-xl border border-brand-plum p-4 text-brand-mauve" role="status">{notice}</p>}
 
           <p className="mt-8 text-center text-lg text-brand-mauve">
-            Уже есть аккаунт? <Link to="/login" className="text-brand-white hover:text-brand-mauve">Войти</Link>
+            Уже есть аккаунт? <Link to="/login" className="text-brand-white underline underline-offset-4 hover:text-brand-mauve">Войти</Link>
           </p>
         </div>
       </div>

@@ -8,31 +8,27 @@ import { useBuilds } from "~/hooks/useBuilds";
 import { useCart } from "~/hooks/useCart";
 import { formatDate, formatPrice } from "~/lib/format";
 import { handleAssetError } from "~/lib/assetFallback";
-import { useAuth } from "~/hooks/useAuth";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Избранные сборки — Noir Bijoux", name: "robots", content: "noindex, nofollow" }];
+  return [
+    { title: "Избранные сборки — Noir Bijoux" },
+    { name: "robots", content: "noindex, nofollow" },
+  ];
 }
 
 export default function ProfileFavoritesPage() {
-  const { builds, ready, removeBuild, toCartItem } = useBuilds();
-  const { addItem, ready: cartReady } = useCart();
-  const { user } = useAuth();
-  const subtitle = user
-    ? "Сборки разделены по аккаунтам на этом устройстве"
-    : "Доступны без регистрации на этом устройстве";
+  const { builds, removeBuild, toCartItem } = useBuilds();
+  const { addItem } = useCart();
 
   return (
     <Layout>
-      <SectionTitle title="Сохранённые сборки" subtitle={subtitle} />
+      <SectionTitle title="Сохранённые сборки" subtitle="Доступны без регистрации на этом устройстве" />
 
       <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
         <ProfileSidebar />
 
         <div className="space-y-6">
-          {!ready ? (
-            <p className="text-lg text-brand-mauve" role="status">Загружаем сборки этого аккаунта…</p>
-          ) : builds.length === 0 ? (
+          {builds.length === 0 && (
             <div className="rounded-2xl border border-dashed border-brand-plum p-10 text-center">
               <p className="text-2xl text-brand-mauve">Сохранённых сборок пока нет</p>
               <p className="mt-3 text-lg text-brand-mauve/80">
@@ -42,9 +38,9 @@ export default function ProfileFavoritesPage() {
                 <Button to="/constructor">Открыть конструктор</Button>
               </div>
             </div>
-          ) : null}
+          )}
 
-          {ready && builds.map((build) => (
+          {builds.map((build) => (
             <article
               key={build.id}
               className="flex flex-col gap-6 rounded-2xl border border-brand-plum bg-brand-purple/40 p-6 lg:flex-row"
@@ -82,7 +78,7 @@ export default function ProfileFavoritesPage() {
                 <p className="mt-5 text-3xl text-brand-mauve">{formatPrice(build.totalPrice)}</p>
 
                 <div className="mt-5 flex flex-wrap gap-3">
-                  <Button disabled={!cartReady} onClick={() => addItem(toCartItem(build))}>В корзину</Button>
+                  <Button onClick={() => addItem(toCartItem(build))}>В корзину</Button>
                   <Button variant="outline" to={`/constructor/${build.jewelryType}`}>
                     Изменить
                   </Button>

@@ -103,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) {
           setSession(null);
           setUser(null);
-          setProfileError("Не удалось восстановить сессию Supabase.");
+          setProfileError("Не удалось восстановить сессию. Войдите в аккаунт ещё раз.");
         } else {
           setSession(data.session);
           setUser(data.session ? userFromSession(data.session) : null);
@@ -114,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!mounted || authEventReceived) return;
         setSession(null);
         setUser(null);
-        setProfileError("Не удалось восстановить сессию Supabase.");
+        setProfileError("Не удалось восстановить сессию. Войдите в аккаунт ещё раз.");
         setLoading(false);
       });
 
@@ -137,7 +137,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfileError(null);
       })
       .catch(() => {
-        if (active) setProfileError("Сессия активна, но профиль не удалось синхронизировать с backend.");
+        if (active) setProfileError("Не удалось обновить данные профиля. Попробуйте ещё раз.");
       });
 
     return () => {
@@ -231,7 +231,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const profile = await api.get<AuthUser>("/auth/me", 12000);
       setUser(profile);
     } catch {
-      setProfileError("Фото загружено, но профиль не удалось синхронизировать с backend.");
+      setProfileError("Фото загружено, но данные профиля не удалось обновить. Попробуйте ещё раз.");
     }
   }, [session?.user.id, user?.avatarUrl]);
 

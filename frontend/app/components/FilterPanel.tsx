@@ -63,8 +63,12 @@ export default function FilterPanel({
       </div>
 
       <div className="mb-6 border-b border-dashed border-brand-plum pb-6">
-        <h2 className="mb-4 text-2xl font-normal text-brand-mauve">Цена до</h2>
+        <label htmlFor="catalog-max-price" className="mb-4 block text-2xl font-normal text-brand-mauve">
+          Цена до
+        </label>
         <input
+          id="catalog-max-price"
+          aria-describedby="catalog-max-price-value"
           type="range"
           min={1000}
           max={6000}
@@ -73,12 +77,15 @@ export default function FilterPanel({
           onChange={(event) => onMaxPriceChange(Number(event.target.value))}
           className="w-full accent-[#B8A3B8]"
         />
-        <p className="mt-2 text-lg text-brand-white">{maxPrice} ₽</p>
+        <p id="catalog-max-price-value" className="mt-2 text-lg text-brand-white">{maxPrice} ₽</p>
       </div>
 
       <div className="mb-6">
-        <h2 className="mb-4 text-2xl font-normal text-brand-mauve">Сортировка</h2>
+        <label htmlFor="catalog-sort" className="mb-4 block text-2xl font-normal text-brand-mauve">
+          Сортировка
+        </label>
         <select
+          id="catalog-sort"
           value={sort}
           onChange={(event) => onSortChange(event.target.value as SortValue)}
           className="w-full rounded-xl border border-brand-plum bg-brand-bg px-4 py-3 text-lg text-brand-white focus:border-brand-mauve"

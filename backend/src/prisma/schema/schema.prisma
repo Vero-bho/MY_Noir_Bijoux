@@ -145,6 +145,7 @@ model OrderItem {
   title     String  @db.VarChar(200)
   price     Decimal @db.Decimal(10, 2)
   quantity  Int     @default(1)
+  preview   Json?   @db.JsonB
 
   order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product? @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)

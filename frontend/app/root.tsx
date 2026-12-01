@@ -19,13 +19,14 @@ import { AuthProvider } from "./hooks/useAuth";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", type: "image/png", href: "/favicon.png" },
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-  { rel: "preconnect", href: "https://bodhbogijnymkquhzwxa.supabase.co", crossOrigin: "anonymous" },
   {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Oranienbaum&display=swap",
+    rel: "preload",
+    href: "/fonts/oranienbaum-cyrillic.woff2",
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
   },
+  { rel: "preconnect", href: "https://bodhbogijnymkquhzwxa.supabase.co", crossOrigin: "anonymous" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {

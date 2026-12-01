@@ -6,9 +6,10 @@ interface ComponentCardProps {
   component: JewelryComponent;
   selected: boolean;
   onToggle: (component: JewelryComponent) => void;
+  imagePriority?: boolean;
 }
 
-export default function ComponentCard({ component, selected, onToggle }: ComponentCardProps) {
+export default function ComponentCard({ component, selected, onToggle, imagePriority = false }: ComponentCardProps) {
   return (
     <button
       type="button"
@@ -23,7 +24,15 @@ export default function ComponentCard({ component, selected, onToggle }: Compone
     >
       <div className="mb-2 flex h-24 items-center justify-center overflow-hidden rounded-lg bg-brand-bg/70">
         {component.image ? (
-          <img src={component.image} alt={component.name} onError={(event) => handleAssetError(event, component.image)} className="h-full w-full object-contain" />
+          <img
+            src={component.image}
+            alt={component.name}
+            loading={imagePriority ? "eager" : "lazy"}
+            fetchPriority={imagePriority ? "high" : "auto"}
+            decoding="async"
+            onError={(event) => handleAssetError(event, component.image)}
+            className="h-full w-full object-contain"
+          />
         ) : (
           <span className="text-center text-base text-brand-mauve">{component.name.split(" ")[0]}</span>
         )}

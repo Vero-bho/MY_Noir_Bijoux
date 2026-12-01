@@ -98,6 +98,18 @@ async function main() {
 
   const migration = read(path.join(MIGRATION_DIR, "20261007120000_init", "migration.sql"));
   check("Миграция Prisma совпадает с числом таблиц SQL", (migration.match(/CREATE TABLE "\w+"/g) ?? []).length === 12);
+  const previewMigrationPath = path.join(MIGRATION_DIR, "20261009120000_order_item_preview", "migration.sql");
+  const previewMigration = read(previewMigrationPath);
+  check(
+    "Снимок изображения позиции заказа описан в Prisma и SQL-схемах",
+    /preview\s+Json\?\s+@db\.JsonB/.test(schemaPrisma) &&
+      /"preview" JSONB/.test(schema) &&
+      /"preview" JSONB/.test(allInOne),
+  );
+  check(
+    "Для существующих баз добавлена безопасная JSONB-миграция",
+    previewMigration.includes('ADD COLUMN IF NOT EXISTS "preview" JSONB'),
+  );
   check("PostgreSQL остаётся основной СУБД; локальная БД не добавлена", !fs.existsSync(path.join(BACKEND, "docker-compose.databases.yml")) && !fs.existsSync(path.join(BACKEND, "sql")));
 
   const authMigrationPath = path.join(MIGRATION_DIR, "20261008120000_supabase_auth", "migration.sql");

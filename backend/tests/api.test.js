@@ -90,6 +90,33 @@ async function main() {
     });
     check("Заказ можно оформить без аккаунта", createdOrder.status === 201 && createdOrder.body.status === "new");
     check("Цена заказа рассчитана по карточке изделия", createdOrder.body.total === 3200);
+    check(
+      "Фото стандартного изделия доступно в позиции заказа",
+      createdOrder.body.items[0].preview.image.endsWith("/catalog/bracelet-dark-star.png"),
+    );
+
+    const customBuildOrder = await request("POST", "/api/orders", {
+      customerName: "Тестовый покупатель",
+      phone: "+7 (999) 000-00-00",
+      deliveryType: "Самовывоз",
+      items: [{
+        title: "Серьги (авторская сборка NB-ER-30-31)",
+        price: 1800,
+        quantity: 1,
+        preview: {
+          components: [{
+            name: "Жемчуг",
+            image: "https://bodhbogijnymkquhzwxa.supabase.co/storage/v1/object/public/assets/components/earrings/stone-pearle.png",
+            slot: "stone",
+            layerZ: 20,
+          }],
+        },
+      }],
+    });
+    check(
+      "Фото-компоненты авторской сборки сохраняются с заказом",
+      customBuildOrder.status === 201 && customBuildOrder.body.items[0].preview.components[0].name === "Жемчуг",
+    );
 
     const authRoute = await request("POST", "/api/auth/register", { email: "test@example.com", password: "unused" });
     check("Регистрация обрабатывается Supabase Auth, а не отдельным backend endpoint", authRoute.status === 404);

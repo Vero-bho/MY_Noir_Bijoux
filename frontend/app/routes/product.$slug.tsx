@@ -51,13 +51,16 @@ export default function ProductPage() {
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
-        <img
-          src={product.image}
-          alt={product.name}
-          fetchPriority="high"
-          decoding="async"
-          className="w-full rounded-3xl border border-brand-plum bg-brand-purple/40 object-cover"
-        />
+        <div className="relative aspect-square w-full self-start overflow-hidden rounded-3xl border border-brand-plum bg-brand-purple/40">
+          <img
+            src={product.image}
+            alt={product.name}
+            fetchPriority="high"
+            decoding="async"
+            onError={(event) => handleAssetError(event, product.image)}
+            className="absolute inset-0 h-full w-full object-contain"
+          />
+        </div>
 
         <div>
           <h1 className="text-4xl md:text-5xl">{product.name}</h1>

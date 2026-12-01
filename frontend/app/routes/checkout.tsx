@@ -15,10 +15,13 @@ import { useOrders, type PersistedOrderInfo } from "~/hooks/useOrders";
 import { useAuth } from "~/hooks/useAuth";
 import { api } from "~/lib/api";
 import { formatPrice } from "~/lib/format";
-import type { CheckoutFormValues, DeliveryType } from "~/types";
+import type { CartItem, CheckoutFormValues, DeliveryType, OrderItemPreview } from "~/types";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Оформление заказа — Noir Bijoux", name: "robots", content: "noindex, nofollow" }];
+  return [
+    { title: "Оформление заказа — Noir Bijoux" },
+    { name: "robots", content: "noindex, nofollow" },
+  ];
 }
 
 const DELIVERY_TYPES: { value: DeliveryType; hint: string; cost: number }[] = [
@@ -26,6 +29,19 @@ const DELIVERY_TYPES: { value: DeliveryType; hint: string; cost: number }[] = [
   { value: "Курьер", hint: "По городу, 400 ₽", cost: 400 },
   { value: "Пункт выдачи", hint: "СДЭК и Boxberry, 250 ₽", cost: 250 },
 ];
+
+function getOrderItemPreview(item: CartItem): OrderItemPreview | undefined {
+  if (item.kind === "build") {
+    const components = item.buildComponents?.flatMap((component) =>
+      component.image
+        ? [{ name: component.name, image: component.image, slot: component.slot, layerZ: component.layerZ }]
+        : [],
+    ) ?? [];
+    if (components.length) return { image: item.image, components };
+  }
+
+  return item.image ? { image: item.image } : undefined;
+}
 
 export default function CheckoutPage() {
   const { items, total, clearCart, showToast } = useCart();
@@ -91,11 +107,16 @@ export default function CheckoutPage() {
           deliveryType,
           address: address || undefined,
           comment,
-          items: items.map((item) =>
-            item.kind === "product"
-              ? { productId: item.id, quantity: item.quantity }
-              : { title: item.name, price: item.price, quantity: item.quantity },
-          ),
+          items: items.map((item) => {
+            const preview = getOrderItemPreview(item);
+            return {
+              ...(item.kind === "product"
+                ? { productId: item.id }
+                : { title: item.name, price: item.price }),
+              quantity: item.quantity,
+              ...(preview ? { preview } : {}),
+            };
+          }),
         },
         15000,
       );
@@ -126,6 +147,7 @@ export default function CheckoutPage() {
           title: item.name,
           price: item.price,
           quantity: item.quantity,
+          preview: getOrderItemPreview(item),
         })),
       },
       persisted,
@@ -134,8 +156,8 @@ export default function CheckoutPage() {
     clearCart();
     showToast(
       persisted
-        ? `Заказ № ${order.orderNumber} сохранён в Supabase${user ? " и связан с аккаунтом" : ""}`
-        : `Заказ № ${order.orderNumber} сохранён только в этом браузере: API/БД недоступны`,
+        ? `Заказ № ${order.orderNumber} оформлен${user ? " и сохранён в вашем аккаунте" : ""}`
+        : `Заказ № ${order.orderNumber} сохранён на этом устройстве, но не отправлен: не удалось связаться с сервером.`,
     );
     setSubmitting(false);
     navigate("/profile/history");
@@ -225,7 +247,7 @@ export default function CheckoutPage() {
             <h2 className="mb-5 text-2xl font-normal">2. Контактные данные</h2>
             <p className="mb-5 text-brand-mauve">
               {user
-                ? "Заказ после отправки будет связан с вашим аккаунтом Supabase. Проверьте контактные данные перед подтверждением."
+                ? "После оформления заказ появится в истории вашего аккаунта. Проверьте контактные данные перед подтверждением."
                 : "Оформить заказ можно без аккаунта; войдите, чтобы связать его с профилем."
               }
             </p>

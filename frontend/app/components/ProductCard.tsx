@@ -11,7 +11,7 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const { addItem, ready: cartReady } = useCart();
+  const { addItem } = useCart();
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-brand-plum bg-brand-purple/40 transition-colors hover:border-brand-mauve">
@@ -23,7 +23,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           decoding="async"
           onError={(event) => handleAssetError(event, product.image)}
           className="h-64 w-full object-cover"
-      />      
+        />
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
@@ -43,7 +43,6 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="mt-auto space-y-3">
           <Button
             fullWidth
-            disabled={!cartReady}
             onClick={() =>
               addItem({
                 key: `product-${product.id}`,

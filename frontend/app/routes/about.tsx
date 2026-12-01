@@ -20,8 +20,17 @@ export default function AboutPage() {
   return (
     <Layout>
       <div className="grid gap-10 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-3xl border border-brand-plum bg-brand-purple/40">
-          <img src={masterInfo.photo} alt={`Мастер ${masterInfo.name}`} onError={(event) => handleAssetError(event, masterInfo.photo)} className="h-full w-full object-cover" />
+        <div className="relative aspect-square w-full self-start overflow-hidden rounded-3xl border border-brand-plum bg-brand-purple/40">
+          <img
+            src={masterInfo.photo}
+            alt={`Мастер ${masterInfo.name}`}
+            width={470}
+            height={470}
+            fetchPriority="high"
+            decoding="async"
+            onError={(event) => handleAssetError(event, masterInfo.photo)}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
         </div>
 
         <div>

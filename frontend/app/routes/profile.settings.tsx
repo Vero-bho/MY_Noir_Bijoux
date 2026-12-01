@@ -9,7 +9,10 @@ import SectionTitle from "~/components/ui/SectionTitle";
 import { useAuth } from "~/hooks/useAuth";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Настройки профиля — Noir Bijoux", name: "robots", content: "noindex, nofollow" }];
+  return [
+    { title: "Настройки профиля — Noir Bijoux" },
+    { name: "robots", content: "noindex, nofollow" },
+  ];
 }
 
 export default function ProfileSettingsPage() {
@@ -66,9 +69,6 @@ export default function ProfileSettingsPage() {
             <p className="text-lg text-brand-mauve" role="status">Проверяем сессию…</p>
           ) : user ? (
             <>
-              <p className="text-lg text-brand-mauve">
-                Аккаунт защищён Supabase Auth. E-mail, имя и телефон отображаются из профиля; пароль хранится только в Supabase Auth.
-              </p>
               <div className="flex flex-col gap-5 rounded-xl border border-brand-plum bg-brand-bg/30 p-5 sm:flex-row sm:items-center">
                 <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-brand-mauve bg-brand-plum text-4xl text-brand-mauve">
                   <span>𝒩</span>
@@ -117,7 +117,7 @@ export default function ProfileSettingsPage() {
           ) : (
             <>
               <p className="text-lg text-brand-mauve">
-                Войдите или создайте аккаунт через Supabase Auth. Оформлять заказ можно и без регистрации.
+                Войдите или создайте аккаунт. Оформлять заказ можно и без регистрации.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Button to="/login">Войти</Button>
